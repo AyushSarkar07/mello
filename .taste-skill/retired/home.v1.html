@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="round" data-ground="sand" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mello: gift websites made from your memories</title>
+<meta name="description" content="Answer twelve questions about someone you love and add your photographs. Mello writes their story into a private website you send as a link.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mello: gift websites made from your memories">
+<meta property="og:description" content="Twelve questions and your photographs become a private website for one person.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f9e0ed">
+<!-- <link rel="canonical" href="https://[Mello's domain]/"> : the domain is not decided yet -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..500,0..100,0..1;1,9..144,400..500,0..100,0..1&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f9e0ed; --p-surface: #efd2df; --p-ink: #2c1620; --p-muted: #6e4a58;
+  --p-accent: #b43c66; --p-accent-ink: #ffffff; --p-action: #b43c66; --p-action-ink: #ffffff;
+  --p-inv-bg: #2c1620; --p-inv-surface: #38222c; --p-inv-ink: #f9e0ed; --p-inv-muted: #a58c98;
+  --p-inv-accent: #f9e0ed; --p-inv-accent-ink: #2c1620; --p-inv-action: #f9e0ed; --p-inv-action-ink: #2c1620;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
+<link rel="modulepreload" href="assets/moments/giant-type-pass/moment.js">
+<!-- page CSS: only what sits inside a visual (the Mello studio window drawn as live HTML) and the card group's --p-h -->
+<style>
+        box-shadow: 0 0 0 1px rgb(43 38 34 / .08), 0 30px 60px -30px rgb(43 38 34 / .45); }
+  .mw-chip { justify-self: end; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 13px; font-weight: 500; background: #f7dbe7; color: #a8355b; white-space: nowrap; }
+  .mw-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .mw-chip--edit { background: #f6ecdc; color: #87520a; }
+  .mw-chip--wait { background: #f1ecea; color: #5a514d; }
+  .mw-card { background: #fff; color: #2b2622; border-radius: 14px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text);
+             box-shadow: 0 0 0 1px rgb(43 38 34 / .08), 0 18px 44px -20px rgb(43 38 34 / .45); }
+  .mw-card .mw-card__t { margin: 0 0 6px; font: 500 14px/1.3 var(--font-text); }
+  .mw-card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mw-line { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; color: #4f4743; }
+  .mw-line i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #f7dbe7; color: #a8355b; font-style: normal; font-size: 11px; font-weight: 600; flex: none; }
+
+  /* short laptop windows (browser bars take height): the hero grows to hold its words instead of
+     pushing the headline under the menu; the four facts rest and the headline scales with the height */
+  @media (min-width: 640px) and (max-height: 860px) {
+    html[data-type] main > section.hero.hero--photo { height: auto; min-height: 100svh; padding-top: calc(var(--nav) + 48px); }
+    .hero--photo .hero__facts { display: none; }
+    .hero--photo h1 { font-size: clamp(40px, 8.2vh, 80px); }
+    .hero--photo .hero__lead { max-width: 46ch; }
+  }
+  /* the hero on a phone: the words sit under the photograph on black cherry, so the white type keeps reading */
+  @media (max-width: 639px) {
+    html[data-type] main > section.hero.hero--photo[data-box="none"] { background: var(--p-inv-bg); --photo: 38svh; }
+    .hero--photo .hero__facts { display: none; }
+  }
+  /* the close keeps the one rose action on the black cherry footer */
+  footer.closing.footer--dark { --p-inv-action: #b43c66; --p-inv-action-ink: #ffffff; }
+  /* the small card sits on the frame's lower left, over the gift (layout-v4: collage) */
+  .hero__art > .ly-piece--note { left: var(--s-7); bottom: var(--s-7); width: 300px; z-index: 2; }
+  /* the gift itself in the hero: Mello's marigold theme, as the recipient sees it */
+  .gm { background: #fbf0d9; color: #2a1d0c; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px rgb(42 29 12 / .08), 0 30px 60px -30px rgb(43 38 34 / .45); }
+  .gm__spread { padding: 40px calc(44px + var(--ly-cut-room, 48px)) 48px 44px; display: grid; gap: 14px; }
+  .gm__date { margin: 0; font: 500 13px var(--font-mono); color: #6c5636; }
+  .gm__title { margin: 0; font: italic 500 46px/0.98 "Fraunces", Georgia, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -0.02em; max-width: 12ch; }
+  .gm__sub { margin: 0; font: italic 400 17px/1.45 "Newsreader", Georgia, serif; color: #6c5636; max-width: 36ch; }
+  .gm__pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .gm__pics img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; }
+  .gm__pics img + img { margin-top: 40px; }
+  .gm__body { margin: 6px 0 0; font: 400 16px/1.55 "Newsreader", Georgia, serif; max-width: 40ch; }
+  .gm__n { font: 500 13px var(--font-mono); color: #8a4a10; margin-right: 6px; }
+  @media (max-width: 1279px) { .gm__spread { padding: 28px 28px 36px; } .gm__title { font-size: 36px; } }
+  @media (max-width: 639px) { .gm__spread { padding: 20px; gap: 8px; } .gm__title { font-size: 26px; } .gm__sub, .gm__pics, .gm__body { display: none; } }
+  /* app-frame (sections-library.md app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  /* the list pane: the gift's parts */
+  .gl__head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--u-line); font-size: 13px; color: var(--u-muted); }
+  .gl__head b { color: var(--u-ink); font-weight: 500; font-size: 14px; }
+  .gl__row { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--u-line); font-size: 13px; }
+  .gl__row.is-on { background: var(--u-fill); }
+  .gl__row img, .gl__row .gl__t { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+  .gl__row .gl__t { display: grid; place-items: center; background: var(--u-fill-2); color: var(--u-muted); font: 500 13px var(--font-mono); }
+  .gl__row b { display: block; font-weight: 500; color: var(--u-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gl__row small { color: var(--u-muted); font-size: 13px; }
+  /* the open pane: the chapter as the recipient sees it, and the change box */
+  .gp { padding: 28px 32px; display: grid; gap: 16px; align-content: start; }
+  .gp__kicker { font: 500 13px var(--font-mono); color: #a8355b; }
+  .gp .gp__h { margin: 0; font: 500 34px/1.05 var(--font-display); letter-spacing: -0.03em; color: var(--u-ink); }
+  .gp p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--u-text-2); max-width: 58ch; }
+  .gp__pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gp__pics img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+  .gp__ask { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--u-line); font-size: 14px; }
+  .gp__ask-in { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--u-bg); border: 1px solid var(--u-line-2); color: var(--u-ink); }
+  .gp__ask-go { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 8px; background: #b43c66; color: #fff; font-size: 13px; font-weight: 500; }
+  .gp__ask-out { color: #a8355b; font-size: 13px; }
+  @media (max-width: 639px) { .gp { padding: 20px; } .gp .gp__h { font-size: 26px; } }
+
+
+  @media (max-width: 1023px) { .app .gl__row:nth-of-type(n+5) { display: none; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app .gl__row:nth-of-type(n+7) { display: none; } }
+  /* the pinned steps: live, the words start where every h2 starts; at rest, one screen on a tablet, two on a phone */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    main > #how[data-moment][data-moment]:not(.is-live) { height: 100svh; }
+    #how:not(.is-live) .mo-pc__visual > img { max-height: 21svh; }
+  }
+  @media (max-width: 639px) {
+    main > #how[data-moment][data-moment]:not(.is-live) { height: auto; min-height: calc(2 * 100lvh); }
+    #how:not(.is-live) .mo-pc__visual > img { aspect-ratio: auto; width: 100%; height: 33lvh; max-height: none; object-fit: cover; }
+    .footer__lede { display: none; }
+  }
+  /* their side: one screen on a tablet, two on a phone */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    main > #gift.g2 { --h: 1; }
+    main > #gift.g2 > .wrap { display: flex; flex-direction: column; row-gap: var(--s-6); }
+    #gift .panel { --p-h: 200px; }
+  }
+  @media (max-width: 639px) { #gift .panel { --p-h: 96px; } .rc__t { font: 500 18px/1.2 var(--font-text); letter-spacing: 0; } .rc__n { font-size: 20px; } }
+  /* the questions: one screen on a tablet (the photograph rests), two on a phone */
+  @media (min-width: 640px) and (max-width: 1023px) { #faq .frame--photo { aspect-ratio: auto !important; height: 300px; } }
+  @media (max-width: 639px) {
+    #faq { --hm: 2; }
+    #faq > .wrap > .grid { height: 100%; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); row-gap: calc(var(--padt) + var(--padb) + var(--bar)); align-items: start; }
+    #faq .frame--photo { aspect-ratio: 4 / 3 !important; }
+    #one .mo-gt__type { font-size: 25vw; line-height: 0.92; }
+  }
+
+  /* their side: four tiles, two photographs and two screens of the gift */
+  #gift .panel { --p-h: 300px; }
+  @media (max-width: 639px) { #gift .panel { --p-h: 96px; } }
+  @media (max-width: 639px) {
+    .closing__links .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .closing__links .grid > .span-6 { grid-column: 1 / -1; }
+    .closing__links .grid > .footer__col { grid-column: auto; }
+  }
+  .rc { display: grid; place-items: center; align-content: center; gap: 10px; height: 100%; padding: 24px; text-align: center; color: #2a1d0c; background: #fbf0d9; }
+  .rc__k { font: 500 13px var(--font-mono); color: #6c5636; }
+  .rc__t { font: 500 30px/1.05 var(--font-display); letter-spacing: -0.03em; }
+  .rc__n { display: flex; gap: 18px; font: 500 30px/1 var(--font-mono); }
+  .rc__n small { display: block; margin-top: 6px; font: 400 13px var(--font-text); color: #6c5636; }
+  .rc__in { width: min(240px, 80%); border-bottom: 1.5px solid #2a1d0c; padding: 8px 0; font-size: 18px; letter-spacing: .3em; }
+  .rc__btn { display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 99px; background: #2a1d0c; color: #fbf0d9; font-size: 14px; font-weight: 500; }
+  .rc--dusk { background: #1d1922; color: #f1e8db; } .rc--dusk .rc__k, .rc--dusk .rc__n small { color: #b9ab9b; }
+  .rc--dusk .rc__in { border-color: #f1e8db; } .rc--dusk .rc__btn { background: #f1e8db; color: #1d1922; }
+</style>
+</head>
+<body>
+<!-- type: software (a consumer AI app: Mello writes gift websites from a creator's answers and photographs)
+     deal: hero photo (the brief's reference: a full-bleed photograph, words on its dark side), was collage, nav nav-mega, close close-type, footer footer-columns, rhythm surface-pairs, buttons tonal, mark arc,
+           palette: the client's own colours (start.mjs brand): carousel pink ground, black cherry ink and dark bands, perfect rose actions,
+           type host (Host Grotesk + JetBrains Mono), radius round, ground sand behind the hero window
+     moments: pinned-chapters in #how; giant-type-pass in #one (the statement, a sparkler through the letters)
+     effect: none beyond the lit sand ground; the brief asks for warm photography, so no shader -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Mello</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#how">Making <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Making a gift</p>
+              <a href="#how">Questions<span>Twelve, asked one at a time</span></a>
+              <a href="#how">Photographs<span>Up to 30, in any order</span></a>
+              <a href="#studio">Studio<span>Change any line in words</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Sending it</p>
+              <a href="#gift">Their side<span>What opens on their phone</span></a>
+              <a href="#faq">Privacy<span>Who can open the link</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="/example">
+              <div class="panel"><img class="frame__img" src="assets/img/photo-f23334231-500.jpg" alt="A birthday cake with lit candles on a red tablecloth" data-source="stand-in" data-subject="birthday cake"></div>
+              <span class="t-card">An example gift</span>
+              <span class="t-small muted">A birthday gift for Riya, start to finish</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#studio">Studio</a></div>
+      <div class="nav__item"><a class="nav__link" href="#gift">Recipients</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/create">Start a gift</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--photo" data-enter data-calm="left" data-box="none" data-tone="dark" aria-labelledby="hero-h">
+    <img class="hero__bg" src="assets/img/photo-f40532604.jpg" srcset="assets/img/photo-f40532604-500.jpg 500w, assets/img/photo-f40532604-960.jpg 960w, assets/img/photo-f40532604-1280.jpg 1280w, assets/img/photo-f40532604.jpg 1920w" sizes="(max-width: 639px) 183vw, 100vw" width="1920" height="1315" alt="A deep red rose opening in the dark" style="--ly-pos: 70% 50%; --ly-pos-phone: 78% 50%" fetchpriority="high" decoding="async" data-source="stand-in" data-subject="red rose">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__text">
+        <h1 id="hero-h">Some things deserve more than a message.</h1>
+        <p class="hero__lead">Mello makes a private website for one person. Answer 12 questions about them, add your photographs, and it writes the story for you to change.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/create">Start a gift<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="/example">See an example gift</a></div>
+      </div>
+      <dl class="hero__facts">
+        <div><dt>Questions</dt><dd>Twelve, one at a time</dd></div>
+        <div><dt>Photographs</dt><dd>Up to 30 a gift</dd></div>
+        <div><dt>Sent as</dt><dd>One private link</dd></div>
+        <div><dt>Opens</dt><dd>Now, or on the day</dd></div>
+      </dl>
+    </div></div>
+  </section>
+
+  <!-- app-frame: the product big, the gift's parts beside the open chapter -->
+  <section class="section" id="studio" aria-labelledby="studio-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="studio-h">The studio, with the gift open beside it</h2>
+        <p class="span-6 start-7">Every part of the gift is a row on the left. Open one, read it as they will, then type the change you want and only that part is rewritten. <a class="link" href="/example">See an example gift</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The Mello studio: the gift's title, chapters, captions and closing letter listed on the left, the chapter Pondicherry open on the right with two photographs and a request to make the ending softer">
+        <div class="app__pane app__pane--list" aria-hidden="true">
+          <div class="gl__head"><b>For Riya</b><span>9 parts</span></div>
+          <div class="gl__row"><span class="gl__t">Aa</span><div><b>Still late to everything</b><small>Title</small></div></div>
+          <div class="gl__row"><span class="gl__t">¶</span><div><b>I ran out of card</b><small>Opening</small></div></div>
+          <div class="gl__row"><img src="assets/img/photo-f38671517-500.jpg" alt=""><div><b>The 7:40 bus</b><small>Chapter 1 · 1 photo</small></div></div>
+          <div class="gl__row is-on"><img src="assets/img/photo-f41980739-500.jpg" alt=""><div><b>Pondicherry, minus the plan</b><small>Chapter 2 · 2 photos</small></div></div>
+          <div class="gl__row"><img src="assets/img/photo-f203365014-500.jpg" alt=""><div><b>Small things I notice</b><small>Chapter 3 · 3 photos</small></div></div>
+          <div class="gl__row"><span class="gl__t">6</span><div><b>6 captions</b><small>One line each</small></div></div>
+          <div class="gl__row"><img src="assets/img/photo-f148558316-500.jpg" alt=""><div><b>Happy birthday, Riya</b><small>Closing letter</small></div></div>
+          <div class="gl__row"><span class="gl__t">◐</span><div><b>Marigold, playful italic</b><small>Colours and type</small></div></div>
+          <div class="gl__row"><span class="gl__t">00</span><div><b>Midnight, 14 March</b><small>Reveal time</small></div></div>
+          <div class="gl__row"><span class="gl__t">**</span><div><b>Passcode set</b><small>Asked before it opens</small></div></div>
+        </div>
+        <div class="app__pane app__pane--open" aria-hidden="true">
+          <div class="gp">
+            <span class="gp__kicker">Chapter 2</span>
+            <p class="gp__h">Pondicherry, minus the plan</p>
+            <p>We had a plan. You lost it in the first hour. We ate the same crêpe three nights in a row because you said the owner looked lonely, and on the last night he gave us two for free.</p>
+            <div class="gp__pics">
+              <img src="assets/img/photo-f41980739-960.jpg" alt="" style="object-position: 40% 70%">
+              <img src="assets/img/photo-f203365014-960.jpg" alt="" style="object-position: 60% 70%">
+            </div>
+            <div class="gp__ask" data-ly-steps="800">
+              <div class="gp__ask-in" data-step><span>Make the ending softer</span><span class="gp__ask-go">Change</span></div>
+              <span class="gp__ask-out" data-step>Done. Only the last sentence of this chapter changed.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- pinned-chapters (moments.md): two screens; three steps, one picture each -->
+  <section class="section" id="how" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="how-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="how-h">How a gift gets made</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>Twelve questions about them</h3>
+            <p>Who they are to you, three to five moments you keep coming back to, the joke only you two get. One question on the screen at a time.</p>
+            <figure class="mo-pc__visual"><img src="assets/img/photo-f203365014.jpg" alt="Coffee poured into two enamel mugs on a wooden table" width="1280" height="853" loading="lazy" data-source="stand-in" data-subject="two cups of coffee"></figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Photographs beside each memory</h3>
+            <p>Drag in up to 30 and add a line about each if you like. Mello puts every photograph next to the memory it belongs to.</p>
+            <figure class="mo-pc__visual"><img src="assets/img/photo-f38671517-960.jpg" alt="A long railway platform beside empty tracks under a cloudy sky" width="960" height="722" loading="lazy" data-source="stand-in" data-subject="railway platform"></figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>The gift draft and its private link</h3>
+            <p>The writer uses only what you told it. Change any line, choose a passcode or a time it opens, and send one private link.</p>
+            <figure class="mo-pc__visual"><img src="assets/img/photo-f58814361-1280.jpg" alt="A lit sparkler throwing sparks in the dark" width="1280" height="853" loading="lazy" data-source="stand-in" data-subject="sparkler"></figure>
+          </li>
+        </ol>
+      </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
+
+  <!-- giant-type-pass (moments.md): the statement, a photograph passing through the letters -->
+  <section class="section" id="one" data-moment="giant-type-pass" data-moment-opts='{"image": "/assets/img/photo-f58814361-1280.jpg", "travel": 60, "focus": 48}' aria-labelledby="one-h">
+    <div class="wrap">
+      <h2 class="mo-gt__type" id="one-h">Made<br>for one<br>person</h2>
+      <div class="mo-gt__row"><p>Every gift is written from one person&rsquo;s answers, for one reader, and lives at one private link.</p><a class="link" href="/example">See an example gift</a></div>
+    </div>
+  </section>
+
+  <!-- features-2x2 on the dark band (rhythm surface-pairs): what the recipient sees -->
+  <section class="section g2 g2m ground-inverse" id="gift" aria-labelledby="gift-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="gift-h">What opens on their phone. <span class="muted">Most gifts arrive as a link in a chat.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>The gift&rsquo;s cover with their name</h3>
+            <p>They tap once and the story starts, in one of five colour sets picked to suit the occasion.</p>
+            <div class="panel"><img class="frame__img" src="assets/img/photo-f24925565.jpg" alt="Warm string lights tied with a yellow ribbon along a dark wooden rail" loading="lazy" data-source="stand-in" data-subject="string lights"></div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Gift chapters made from your moments</h3>
+            <p>Each memory becomes a short chapter with its photographs, then a closing letter signed with your name.</p>
+            <div class="panel"><img class="frame__img" src="assets/img/photo-f23334231.jpg" alt="A birthday cake covered in lit candles on a red tablecloth" loading="lazy" data-source="stand-in" data-subject="birthday cake"></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>A countdown on the gift until the day</h3>
+          <p>Set a reveal time and they see a countdown until then, with nothing of the story showing.</p>
+          <div class="panel" role="img" aria-label="A gift's locked screen counting down two days and four hours">
+            <div class="rc ui" aria-hidden="true"><span class="rc__k">Birthday · for Riya</span><span class="rc__t">Not yet, Riya.</span>
+              <div class="rc__n"><span>02<small>days</small></span><span>04<small>hours</small></span><span>31<small>minutes</small></span></div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>A passcode screen on the gift</h3>
+          <p>Only someone who knows it can open the gift, even if the link gets forwarded.</p>
+          <div class="panel" role="img" aria-label="A gift's passcode screen with a field and an Open button">
+            <div class="rc rc--dusk ui" aria-hidden="true"><span class="rc__k">For Riya</span><span class="rc__t">Just between us.</span><span class="rc__in">••••••</span><span class="rc__btn">Open</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- faq: every answer open; privacy answered here -->
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions people ask first</h2>
+          <figure class="frame frame--photo" style="aspect-ratio: 4 / 3; margin: var(--s-6) 0 0"><img class="frame__img" src="assets/img/photo-f148558316-960.jpg" alt="A loose bouquet of orange and white flowers in a glass jar in warm light" loading="lazy" data-source="stand-in" data-subject="flower bouquet"></figure>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Designing your gift</h3><p>None. You answer questions and add photographs; Mello sets the layout, colours and type, and you change words by typing what you want.</p></div>
+          <div class="faq__item"><h3>What the gift writer may write</h3><p>It is told to use only what you wrote. With little to go on it stays general rather than invent a place, a date or a memory.</p></div>
+          <div class="faq__item"><h3>Who can open a gift</h3><p>Anyone with its link, which is long, random and listed nowhere. Add a passcode in case the link gets forwarded.</p></div>
+          <div class="faq__item"><h3>Changing a gift after sending</h3><p>They see your changes the next time they open the link, and you can unpublish or delete the gift with every photograph.</p></div>
+          <div class="faq__item"><h3>Photographs a gift can use</h3><p>JPG, PNG, WebP and iPhone HEIC photos, up to 30 a gift. Large files are made smaller on your phone before they upload.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Make their day a little more special.</h2>
+        <p>Twelve questions and your photographs become a private website you send as one link.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="/create">Start a gift<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Mello</a>
+          <p class="footer__lede">Mello writes a private website for one person from your memories and photographs.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Making</h3><ul><li><a href="#how">The steps</a></li><li><a href="#studio">The studio</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Recipients</h3><ul><li><a href="#gift">Their side</a></li><li><a href="/example">Example gift</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#faq">Questions</a></li><li><a href="mailto:hello@mello.example">Email us</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Mello</span>
+        <div class="socials"></div>
+        <a class="credits" href="credits.html">Photographs via Wikimedia Commons</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

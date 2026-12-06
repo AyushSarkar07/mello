@@ -1,0 +1,392 @@
+consistency  http://localhost:3100/
+
+1440x900  10 screens, 1 held section  4 FAIL  21 WARN
+  FAIL copy-headline   h1#hero-h  "Some things deserve more than a message."
+       "Some things deserve more than a message." does not name what is sold (personal gift websites written from your memories, personal, gift, websites, from flags); only the line under it does  [1440-01-copy-headline.jpg]
+       fix: put the category noun in the h1 (and who it is for, or where), in 2 to 8 words
+  FAIL copy-headings   div.mo-pc__text > ol.mo-pc__steps > li.mo-pc__step:nth-of-type(2) > h3  "Add the photographs"
+       "Add the photographs" names no product, part, place or section (10 headings like it; at most one brand line per page) (and 9 more like it: "Read the draft, then sen", "Opens on a cover with th", "Tells your moments as ch", "Waits for the day you ch", ...)  [1440-09-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  FAIL text-contrast   section#studio > div.wrap > div.grid > p.span-6.start-7  "Every part of the gift is a row on the l"
+       body text in #655c58 on #ebe5e3 reads 5.22:1 (needs 7:1)  [1440-06-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  WARN scroll-linked   section#how > div.wrap.mo-pc__grid  "How a gift gets made Answer 12 questions"
+       held on screen for 1 screen of scroll (position: sticky), and 6 parts inside change as the page scrolls through it (colour, opacity, moves): h3, h3, figure.mo-pc__visual:nth-of-type(1), figure.mo-pc__visual:nth-of-type(2), ... (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [1440-16-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   section#how  "How a gift gets made Answer 12 questions"
+       starts "border-left-color" (0.3 s) the moment it is scrolled into view (an IntersectionObserver) on li.mo-pc__step:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1440-10-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN cta             section#how  "How a gift gets made"
+       a section over 1.5 screens long with no link or button in it  [1440-11-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN cta             section#gift  "What opens on their phone. Most gifts ar"
+       a section over 1.5 screens long with no link or button in it  [1440-13-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    main#top > section.hero.hero--collage / section#studio
+       178px between these sections, -35% against the median 273px  [1440-07-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#gift / section#faq
+       186px between these sections, -32% against the median 273px of gaps at a change of ground  [1440-17-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#how / section#gift
+       uneven space at the edge of a band: 179px outside its edge, 114px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1440-12-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.grid > article.card.card--row:nth-of-type(1) > div.panel > img.frame__img  "photo-f24925565.jpg"
+       4 photographs in more than one look: lightness from 0.23 to 0.60; saturation from 0.31 to 0.62; the odd one out is photo-f24925565.jpg  [1440-14-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN photo-credit    (the page text)
+       1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people
+       fix: confirm the library photograph shows the client's own product, place or people; otherwise replace it
+  WARN nav-labels      header.nav > div.wrap.nav__bar > a.nav__logo  "Mello"
+       "Mello" opens a section headed "Some things deserve more than a message."  [1440-02-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link  "Making"
+       "Making" opens a section headed "How a gift gets made"  [1440-03-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1)  "QuestionsTwelve, asked one at a time"
+       "QuestionsTwelve, asked one at a time" opens a section headed "How a gift gets made"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(2)  "PhotographsUp to 30, in any order"
+       "PhotographsUp to 30, in any order" opens a section headed "How a gift gets made"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(3)  "StudioChange any line in words"
+       "StudioChange any line in words" opens a section headed "The studio, with the gift open beside it"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(2)  "PrivacyWho can open the link"
+       "PrivacyWho can open the link" opens a section headed "Questions people ask first"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(3) > a.nav__link  "Recipients"
+       "Recipients" opens a section headed "What opens on their phone. Most gifts arrive as a "  [1440-04-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN copy-length     section#faq  "Questions people ask first"
+       1 section over 90 words a screen outside the UI mocks ("Questions people ask fir" 143); 62 words a screen across the page (434 words in 7 screens): a tech page says it in about 80 or fewer  [1440-15-copy-length.jpg]
+       fix: cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences
+  WARN nav-current     header.nav
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-08-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [1440-05-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN action-repeat   header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "start a gift"
+       "start a gift" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-18-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN container-edges div.wrap.mo-pc__grid > div.mo-pc__text > ol.mo-pc__steps > li.mo-pc__step:nth-of-type(1)  "Answer 12 questions about them Who they "
+       3 text blocks start on a left line at x 106, 26px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also "Add the photographs Drag in up t", "Read the draft, then send the li") (it is in a scroll scene: told as a WARN) (SR-6)  [1440-rhythm-02-container-edges.jpg]
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL row-lines       footer#contact > div.wrap > div.closing__links > div.grid  "Mello Mello writes a private website for"
+       a row of 4 items: its last item ends at 1143px, the container's right line at 1360px (2px either way) (SR-7)  [1440-rhythm-01-row-lines.jpg]
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+
+1024x768  10 screens  7 FAIL  10 WARN
+  FAIL cut-text        div.mw-rows > div.mw-row:nth-of-type(1) > div > b  "Twenty-six, and still late to everything"
+       cut 92px at the right by the overflow of section.hero.hero--collage > div.wrap > div.hero-text.grid > div.hero__art.span-6 (and 1 more like it: "Pondicherry, minus the p")  [1024-01-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL cut-text        div.mw-rows > div.mw-row:nth-of-type(4) > div > small  "Chapter 3 · 3 photos"
+       cut 7px at the bottom by the overflow of section.hero.hero--collage > div.wrap > div.hero-text.grid > div.hero__art.span-6  [1024-02-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL cut-text        div.app__pane.app__pane--list > div.gl__row:nth-of-type(2) > div > b  "Twenty-six, and still late to everything"
+       cut 12px at the right by the overflow of section#studio > div.wrap > div.ui.app > div.app__pane.app__pane--list  [1024-06-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL cut-text        div.app__pane.app__pane--list > div.gl__row:nth-of-type(7) > div > b  "Captions for 6 photographs"
+       cut 16px at the bottom by the overflow of section#studio > div.wrap > div.ui.app > div.app__pane.app__pane--list  [1024-09-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL text-contrast   section#studio > div.wrap > div.grid > p.span-6.start-7  "Every part of the gift is a row on the l"
+       body text in #655c58 on #ebe5e3 reads 5.22:1 (needs 7:1)  [1024-07-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL section-gaps    section#studio / section#how
+       714px between these sections, +232% against the median 215px  [1024-15-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL section-gaps    section#how / section#gift
+       690px between these sections, +221% against the median 215px of gaps at a change of ground  [1024-16-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN cut-text        div.mw-rows > div.mw-row:nth-of-type(2) > div > b  "The 7:40 bus"
+       shortened with an ellipsis (and 4 more like it: "Small things I notice", "I tried to write this in", "Pondicherry, minus the p", "Small things I notice")  [1024-03-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN scroll-linked   section#how > div.wrap.mo-pc__grid > div.mo-pc__visuals.frame > figure.mo-pc__visual:nth-of-type(1)
+       fades with the scroll and changes back when the scroll goes back (opacity), eased after the scroll stops; 5 more parts of this section change with the scroll too (figure.mo-pc__visual:nth-of-type(2), figure.mo-pc__visual:nth-of-type(3), h3, h3, ...) (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [1024-10-scroll-linked.jpg]
+       fix: remove the scroll-driven motion; motion lives inside a visual as a small loop
+  WARN scroll-reveal   section#how  "How a gift gets made Answer 12 questions"
+       starts "border-left-color" (0.3 s) the moment it is scrolled into view (an IntersectionObserver) on li.mo-pc__step:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1024-11-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN cta             section#how  "How a gift gets made"
+       a section over 1.5 screens long with no link or button in it  [1024-12-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN cta             section#gift  "What opens on their phone. Most gifts ar"
+       a section over 1.5 screens long with no link or button in it  [1024-13-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN photo-set       div.grid > article.card.card--row:nth-of-type(1) > div.panel > img.frame__img  "photo-f24925565.jpg"
+       4 photographs in more than one look: lightness from 0.23 to 0.59; saturation from 0.31 to 0.62; the odd one out is photo-f24925565.jpg  [1024-14-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN copy-length     h1#hero-h  "Some things deserve more than a message."
+       a headline of 7 words on 4 lines at 54.5px: a paragraph set in display type  [1024-04-copy-length.jpg]
+       fix: cut the heading to one short line (2 to 12 words) and move the rest into the text under it
+  WARN nav-current     header.nav
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1024-08-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [1024-05-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN action-repeat   header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "start a gift"
+       "start a gift" shows 2 times on the first screen at 1024px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1024-17-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+
+820x1180  9 screens  15 FAIL  7 WARN
+  FAIL contrast        div.app__pane.app__pane--list > div.gl__row:nth-of-type(9) > div > small  "Colours and type"
+       body text over a picture reads at 3.6:1 at its worst tenth (needs 4.5:1), on a busy ground  [820-02-contrast.jpg]
+       fix: put the text on a calm part of the picture, or on a solid panel
+  FAIL contrast        div.app__pane.app__pane--list > div.gl__row:nth-of-type(10) > div > b  "Midnight, 14 March"
+       body text over a picture reads at 4.4:1 at its worst tenth (needs 4.5:1) (and 3 more like it: "Reveal time", "Passcode set", "Asked before it opens")  [820-03-contrast.jpg]
+       fix: put the text on a calm part of the picture, or on a solid panel
+  FAIL text-contrast   section#studio > div.wrap > div.grid > p.span-6.start-7  "Every part of the gift is a row on the l"
+       body text in #655c58 on #ebe5e3 reads 5.22:1 (needs 7:1)  [820-04-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL section-gaps    section#gift / section#faq
+       769px between these sections, +311% against the median 187px of gaps at a change of ground  [820-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL hole            section#gift  "What opens on their phone. Most gifts ar"
+       an empty hole 518x602px inside the section (51% of the screen's height), with content above and below it  [820-06-hole.jpg]
+       fix: close the empty space: move the content together, or give the space the visual it lacks
+  FAIL empty-area      section#gift  "What opens on their phone. Most gifts ar"
+       52% of the section is empty: 560px of empty rows between its content, 560px under its last (div.panel), in its 2168px of rows (WARN over 35%, FAIL over 50%)  [820-07-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN cta             section#gift  "What opens on their phone. Most gifts ar"
+       a section over 1.5 screens long with no link or button in it  [820-08-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#how / section#gift
+       uneven space at the edge of a band: 72px outside its edge, 115px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [820-05-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#gift / section#faq
+       uneven space at the edge of a band: 115px outside its edge, 654px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [820-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.grid > div.span-5.stack-4 > figure.frame.frame--photo > img.frame__img  "photo-f148558316-960.jpg"
+       4 photographs in more than one look: saturation from 0.20 to 0.52; the odd one out is photo-f148558316-960.jpg  [820-11-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [820-01-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN empty-area      footer#contact  "Make their day a little more special."
+       36% of the section is empty: 320px of empty rows between its content, 4% beside content that covers under half the container, in its 988px of rows (WARN over 35%, FAIL over 50%)  [820-12-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  FAIL section-height  section#faq  "Questions people ask first Do I need to "
+       the section is 1434px tall (1.2 screens), 254px over one screen (1180px): every section after the hero is one screen or two, 2px either way (SR-2)  [820-rhythm-01-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  section#how  "How a gift gets made Answer 12 questions"
+       the scene's section is 1216px tall (1 screens), 36px over one screen (1180px): every section after the hero is one screen or two, 2px either way; a pinned scene is (hold + 1) screens tall, so write data-big-scene-opts='{"hold": 1}' (two screens) and keep --h on the section (SR-2)  [820-rhythm-02-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  footer#contact  "Make their day a little more special. Tw"
+       the section starts at 7370px, 290px below the screen grid (6 x 1180px): sections start on whole screens (SR-2)  [820-rhythm-03-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  section#gift  "What opens on their phone. Most gifts ar"
+       the section starts at 3576px, 36px below the screen grid (3 x 1180px): sections start on whole screens (SR-2)  [820-rhythm-04-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  section#faq  "Questions people ask first Do I need to "
+       the section starts at 5936px, 36px below the screen grid (5 x 1180px): sections start on whole screens (SR-2)  [820-rhythm-05-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-air     section#gift / section#faq
+       849px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)  [820-rhythm-06-section-air.jpg]
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+  WARN section-air     section#gift  "What opens on their phone. Most gifts ar"
+       screen group 2 of this two-screen section fills 27.5% of a screen: 40% or more (25% WARN) (SR-3)  [820-rhythm-10-section-air.jpg]
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+  FAIL one-section     section#faq  "Questions people ask first Do I need to "
+       the screen at scroll 7080px (stride 6) shows 218px of section 5 and the content of 2 sections, over 24px each beside section 6: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)  [820-rhythm-07-one-section.jpg]
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section     div.ui.app > div.app__pane.app__pane--open > div.gp > div.gp__ask  "Make the ending softerChange Done. Only "
+       a band: a box 80% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)  [820-rhythm-08-one-section.jpg]
+       fix: put every block of <main> in a <section>, and give a band its own section instead of a ground inside one
+  FAIL row-lines       footer#contact > div.wrap > div.closing__links > div.grid  "Mello Mello writes a private website for"
+       a row of 3 items: its last item ends at 585px, the container's right line at 772px (2px either way) (SR-7)  [820-rhythm-09-row-lines.jpg]
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+
+768x1024  9 screens  13 FAIL  8 WARN
+  FAIL contrast        div.app__pane.app__pane--list > div.gl__row:nth-of-type(9) > div > small  "Colours and type"
+       body text over a picture reads at 3.6:1 at its worst tenth (needs 4.5:1) (and 2 more like it: "Midnight, 14 March", "Reveal time")  [768-02-contrast.jpg]
+       fix: put the text on a calm part of the picture, or on a solid panel
+  FAIL text-contrast   section#studio > div.wrap > div.grid > p.span-6.start-7  "Every part of the gift is a row on the l"
+       body text in #655c58 on #ebe5e3 reads 5.22:1 (needs 7:1)  [768-03-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  FAIL section-gaps    section#gift / section#faq
+       590px between these sections, +214% against the median 188px of gaps at a change of ground  [768-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL hole            section#gift  "What opens on their phone. Most gifts ar"
+       an empty hole 780x455px inside the section (44% of the screen's height), with content above and below it  [768-05-hole.jpg]
+       fix: close the empty space: move the content together, or give the space the visual it lacks
+  WARN cta             section#gift  "What opens on their phone. Most gifts ar"
+       a section over 1.5 screens long with no link or button in it  [768-06-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#how / section#gift
+       uneven space at the edge of a band: 72px outside its edge, 116px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [768-04-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#gift / section#faq
+       uneven space at the edge of a band: 116px outside its edge, 474px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [768-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.grid > article.card.card--row:nth-of-type(2) > div.panel > img.frame__img  "photo-f23334231.jpg"
+       5 photographs in more than one look: saturation from 0.20 to 0.65; the odd one out is photo-f23334231.jpg  [768-07-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [768-01-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN empty-area      section#gift  "What opens on their phone. Most gifts ar"
+       41% of the section is empty: 400px of empty rows between its content, 368px under its last (div.panel), in its 1856px of rows (WARN over 35%, FAIL over 50%)  [768-08-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  FAIL section-height  section#faq  "Questions people ask first Do I need to "
+       the section is 1394px tall (1.4 screens), 370px over one screen (1024px): every section after the hero is one screen or two, 2px either way (SR-2)  [768-rhythm-01-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  section#how  "How a gift gets made Answer 12 questions"
+       the scene's section is 1156px tall (1.1 screens), 132px over one screen (1024px): every section after the hero is one screen or two, 2px either way; a pinned scene is (hold + 1) screens tall, so write data-big-scene-opts='{"hold": 1}' (two screens) and keep --h on the section (SR-2)  [768-rhythm-02-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  footer#contact  "Make their day a little more special. Tw"
+       the section starts at 6646px, 502px below the screen grid (6 x 1024px): sections start on whole screens (SR-2)  [768-rhythm-03-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  section#gift  "What opens on their phone. Most gifts ar"
+       the section starts at 3204px, 132px below the screen grid (3 x 1024px): sections start on whole screens (SR-2)  [768-rhythm-04-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  section#faq  "Questions people ask first Do I need to "
+       the section starts at 5252px, 132px below the screen grid (5 x 1024px): sections start on whole screens (SR-2)  [768-rhythm-05-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-air     section#gift / section#faq
+       679px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)  [768-rhythm-06-section-air.jpg]
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+  WARN section-air     section#gift  "What opens on their phone. Most gifts ar"
+       screen group 2 of this two-screen section fills 33.1% of a screen: 40% or more (25% WARN) (SR-3)  [768-rhythm-10-section-air.jpg]
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+  FAIL one-section     section#faq  "Questions people ask first Do I need to "
+       the screen at scroll 6144px (stride 6) shows 430px of section 5 and the content of 2 sections, over 24px each beside section 6: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)  [768-rhythm-07-one-section.jpg]
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section     section#gift  "What opens on their phone. Most gifts ar"
+       the screen at scroll 5120px (stride 5) shows 60px of section 4 beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)  [768-rhythm-08-one-section.jpg]
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  WARN one-section     section#how  "How a gift gets made Answer 12 questions"
+       the screen at scroll 3072px (stride 3) shows 60px of section 3 beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (it is in a scroll scene: told as a WARN) (SR-4)  [768-rhythm-11-one-section.jpg]
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL row-lines       footer#contact > div.wrap > div.closing__links > div.grid  "Mello Mello writes a private website for"
+       a row of 3 items: its last item ends at 546px, the container's right line at 720px (2px either way) (SR-7)  [768-rhythm-09-row-lines.jpg]
+       fix: start the row's first item on the container's left line and end its last on the right line, every item one height
+
+390x844  10 screens  13 FAIL  10 WARN
+  FAIL cut-text        div.mw-rows > div.mw-row:nth-of-type(2) > div > b  "The 7:40 bus"
+       cut 6px at the bottom by the overflow of section.hero.hero--collage > div.wrap > div.hero-text.grid > div.hero__art.span-6 (and 1 more like it: "Edited")  [390-01-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  FAIL text-contrast   section#studio > div.wrap > div.grid > p.span-6.start-7  "Every part of the gift is a row on the l"
+       body text in #655c58 on #ebe5e3 reads 5.22:1 (needs 7:1)  [390-04-text-contrast.jpg]
+       fix: body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels
+  WARN cut-text        div.mw-rows > div.mw-row:nth-of-type(1) > div > b  "Twenty-six, and still late to everything"
+       shortened with an ellipsis  [390-02-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN cta             section#gift  "What opens on their phone. Most gifts ar"
+       a section over 1.5 screens long with no link or button in it  [390-07-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#how / section#gift
+       uneven space at the edge of a band: 48px outside its edge, 93px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [390-06-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.grid > article.card.card--row:nth-of-type(2) > div.panel > img.frame__img  "photo-f23334231.jpg"
+       6 photographs in more than one look: saturation from 0.19 to 0.62; the odd one out is photo-f23334231.jpg  [390-08-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN photo-weight    ol.mo-pc__steps > li.mo-pc__step:nth-of-type(3) > figure.mo-pc__visual > img  "photo-f58814361-1280.jpg"
+       3 photographs are 3x or more wider than drawn on the phone, with no srcset: photo-f58814361-1280.jpg is 1280px (260 KB) for a 316px frame; on a phone it arrives late and its frame shows only its ground until then  [390-05-photo-weight.jpg]
+       fix: give each photograph srcset and sizes (a 800px and a 1600px file), or a smaller file: the frame never shows empty
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [390-03-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  FAIL section-height  section#how  "How a gift gets made Answer 12 questions"
+       the scene's section is 1229px tall (1.5 screens), 385px over one screen (844px): every section after the hero is one screen or two, 2px either way; a pinned scene is (hold + 1) screens tall, so write data-big-scene-opts='{"hold": 1}' (two screens) and keep --h on the section (SR-2)  [390-rhythm-01-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  section#faq  "Questions people ask first Do I need to "
+       the section is 1164px tall (1.4 screens), 320px over one screen (844px): every section after the hero is one screen or two, 2px either way (SR-2)  [390-rhythm-02-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  footer#contact  "Make their day a little more special. Tw"
+       the section is 987px tall (1.2 screens), 143px over one screen (844px): every section after the hero is one screen or two, 2px either way (SR-2)  [390-rhythm-03-section-height.jpg]
+       fix: set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit
+  FAIL section-height  section#gift  "What opens on their phone. Most gifts ar"
+       the section starts at 2917px, 385px below the screen grid (3 x 844px): sections start on whole screens (SR-2)  [390-rhythm-04-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  section#faq  "Questions people ask first Do I need to "
+       the section starts at 4605px, 385px below the screen grid (5 x 844px): sections start on whole screens (SR-2)  [390-rhythm-05-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  footer#contact  "Make their day a little more special. Tw"
+       the section starts at 5770px, 138px above the screen grid (7 x 844px): sections start on whole screens (SR-2)  [390-rhythm-06-section-height.jpg]
+       fix: make every section above it exactly one or two screens tall, so this one starts on a whole screen
+  FAIL section-height  section#gift  "What opens on their phone. Most gifts ar"
+       the section's content does not fit it: its first screen group ends 895px below its top, past 796px (SR-2)  [390-rhythm-07-section-height.jpg]
+       fix: fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups
+  FAIL one-section     section#gift  "What opens on their phone. Most gifts ar"
+       the screen at scroll 4220px (stride 5) shows 329px of section 4 and the content of 2 sections, over 24px each beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)  [390-rhythm-08-one-section.jpg]
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL one-section     footer#contact  "Make their day a little more special. Tw"
+       the screen at scroll 5064px (stride 6) shows 138px of section 6 and the content of 2 sections, over 24px each beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)  [390-rhythm-09-one-section.jpg]
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  WARN one-section     section#how  "How a gift gets made Answer 12 questions"
+       the screen at scroll 2532px (stride 3) shows 329px of section 3 and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (it is in a scroll scene: told as a WARN) (SR-4)  [390-rhythm-12-one-section.jpg]
+       fix: make each section exactly one screen or two, so a screen shows one section and no neighbour peeks
+  FAIL container-edges div.panel > div.rc > div.rc__n > span:nth-of-type(1)  "02days"
+       3 text blocks start on a left line at x 121, 97px from the container's left: text starts on the container's left, or on one split line (x 177, 207, 238) (also "Birthday · for Riya", "days") (SR-6)  [390-rhythm-10-container-edges.jpg]
+       fix: start the text on the container's left, or on the one split line every split shares
+  FAIL container-edges article.card.card--row:nth-of-type(1) > div.panel > div.rc > span.rc__t  "Not yet, Riya."
+       1 text block starts on a left line at x 110, 86px from the container's left: text starts on the container's left, or on one split line (x 177, 207, 238) (SR-6)  [390-rhythm-11-container-edges.jpg]
+       fix: start the text on the container's left, or on the one split line every split shares
+  WARN container-edges div.wrap.mo-pc__grid > div.mo-pc__text > ol.mo-pc__steps > li.mo-pc__step:nth-of-type(1)  "Answer 12 questions about them Who they "
+       12 text blocks start on a left line at x 50, 26px from the container's left: text starts on the container's left, or on one split line (x 177, 207, 238) (also "Answer 12 questions about them", "Who they are to you, three to fi", "Who they are to you, three to fi") (it is in a scroll scene: told as a WARN) (SR-6)  [390-rhythm-13-container-edges.jpg]
+       fix: start the text on the container's left, or on the one split line every split shares
+  WARN empty-visual    img (photo-f148558316-960.jpg)  "photo-f148558316-960.jpg"
+       on a phone over a slow mobile line (1.6 Mbit/s) the frame of photo-f148558316-960.jpg is still empty 1 s after a tap on "PrivacyWho can open the link" in the menu brings it on screen: the file is 163 KB, 960px wide for a 342px frame  [390-slow-01-empty-visual.jpg]
+       fix: serve the photograph at the size it is drawn (srcset and sizes: an 800px file for the phone), load it before it is reached (no loading=lazy on the next screen), or give the frame a blurred still of it
+  WARN empty-visual    img (photo-f23334231.jpg)  "photo-f23334231.jpg"
+       on a phone over a slow mobile line (1.6 Mbit/s) the frame of photo-f23334231.jpg is still empty 1 s after a tap on "Their sideWhat opens on their " in the menu brings it on screen: the file is 199 KB, 1280px wide for a 342px frame  [390-slow-02-empty-visual.jpg]
+       fix: serve the photograph at the size it is drawn (srcset and sizes: an 800px file for the phone), load it before it is reached (no loading=lazy on the next screen), or give the frame a blurred still of it
+
+first screen at 1280, 1152, 896  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  0 FAIL
+
+checks
+  PASS assets                 PASS shader-lint            PASS gl-fallback            
+  WARN empty-visual           PASS hero-fill              PASS flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            PASS nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  PASS hover-spill            PASS overlap-text           PASS collide                
+  PASS tap-size               PASS row-gap                FAIL cut-text               
+  PASS fold-cut               PASS marquee                WARN scroll-linked          
+  WARN scroll-reveal          PASS pinned                 PASS loop-pause             
+  PASS reduced-motion         PASS hidden-content         PASS webgl                  
+  PASS no-visual              PASS text-only              PASS card-visual            
+  PASS hidden-visual          PASS card-family            PASS card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            PASS button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  WARN cta                    PASS pricing-tiers          FAIL copy-headline          
+  PASS copy-fact              FAIL copy-headings          PASS copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            PASS off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  FAIL contrast               FAIL text-contrast          PASS body-size              
+  PASS busy-ground            FAIL section-gaps           PASS proximity              
+  FAIL hole                   PASS links                  PASS forms                  
+  PASS photo-upscale          WARN photo-set              WARN photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          PASS label-centre           PASS fake-button            
+  PASS stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            PASS fade-cut               
+  WARN photo-weight           WARN copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           WARN button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             PASS hover                  PASS hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  PASS visual-caption         PASS visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            FAIL section-height         
+  FAIL section-air            FAIL one-section            PASS one-heading            
+  FAIL container-edges        FAIL row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  PASS section-tile           FAIL empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             PASS focus-visible          
+  PASS focus-hidden           PASS skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              PASS share-meta             
+  WARN action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  PASS form-send              
+
+total  52 FAIL  56 WARN  (crops and report.json in /var/folders/qd/rzgw0ql10_g6w5vg3101mvbr0000gn/T/taste-skill-consistency/localhost-3100)

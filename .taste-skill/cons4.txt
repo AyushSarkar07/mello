@@ -1,0 +1,237 @@
+consistency  http://localhost:3100/
+--quick: not checked: scroll-linked (stepping), scroll-reveal (the reveal walk; IntersectionObserver reveals are read), hover-spill, hidden-visual, loop-pause, forms, reduced-motion, the dead-IntersectionObserver walk (hidden content is read with scripts off and under reduced motion), hover-move. Still told: IntersectionObserver reveals (scroll-reveal), held sections (pinned) and CSS scroll timelines (scroll-linked); faults inside held or [data-big-scene] sections are WARNs
+
+1440x900  10 screens, 1 held section  3 FAIL  20 WARN
+  FAIL copy-headline   h1#hero-h  "Some things deserve more than a message."
+       "Some things deserve more than a message." does not name what is sold (personal gift websites written from your memories, personal, gift, websites, from flags); only the line under it does  [1440-01-copy-headline.jpg]
+       fix: put the category noun in the h1 (and who it is for, or where), in 2 to 8 words
+  FAIL copy-headings   div.grid > div.faq.span-6 > div.faq__item:nth-of-type(1) > h3  "Do I need to design anything?"
+       "Do I need to design anything?" names no product, part, place or section (4 headings like it; at most one brand line per page) (and 3 more like it: "Will the writer make thi", "Can I change it after se", "Which photographs work?")  [1440-13-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  FAIL section-gaps    section#how / section#gift
+       423px between these sections, +127% against the median 186px of gaps at a change of ground  [1440-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN scroll-reveal   section#how  "How a gift gets made Twelve questions ab"
+       starts "border-left-color" (0.3 s) the moment it is scrolled into view (an IntersectionObserver) on li.mo-pc__step:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1440-08-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN pinned          section#how > div.wrap.mo-pc__grid  "How a gift gets made Twelve questions ab"
+       held on screen for 1 screen of scroll (position: sticky) while the page moves on (inside a dealt moment's section, [data-moment]: expected on every kind, two moments at most, house rule; its still is judged under reduced motion)  [1440-16-pinned.jpg]
+       fix: let the section scroll with the page
+  WARN cta             section#how  "How a gift gets made"
+       a section over 1.5 screens long with no link or button in it  [1440-09-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN cta             section#gift  "What opens on their phone. Most gifts ar"
+       a section over 1.5 screens long with no link or button in it  [1440-12-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#faq / footer#contact
+       273px between these sections, +47% against the median 186px  [1440-15-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#how / section#gift
+       uneven space at the edge of a band: 309px outside its edge, 114px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1440-11-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.wrap.mo-pc__grid > div.mo-pc__visuals.frame > figure.mo-pc__visual:nth-of-type(1) > img  "photo-f203365014.jpg"
+       5 photographs in more than one look: lightness from 0.23 to 0.60; saturation from 0.24 to 0.62; the odd one out is photo-f203365014.jpg  [1440-07-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN photo-credit    (the page text)
+       1 library source (wikimedia): the page credits wikimedia; confirm each shows the client's own product, place or people
+       fix: confirm the library photograph shows the client's own product, place or people; otherwise replace it
+  WARN nav-labels      header.nav > div.wrap.nav__bar > a.nav__logo  "Mello"
+       "Mello" opens a section headed "Some things deserve more than a message."  [1440-02-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link  "Making"
+       "Making" opens a section headed "How a gift gets made"  [1440-03-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1)  "QuestionsTwelve, asked one at a time"
+       "QuestionsTwelve, asked one at a time" opens a section headed "How a gift gets made"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(2)  "PhotographsUp to 30, in any order"
+       "PhotographsUp to 30, in any order" opens a section headed "How a gift gets made"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(3)  "StudioChange any line in words"
+       "StudioChange any line in words" opens a section headed "The studio, with the gift open beside it"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(2)  "PrivacyWho can open the link"
+       "PrivacyWho can open the link" opens a section headed "Questions people ask first"
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(3) > a.nav__link  "Recipients"
+       "Recipients" opens a section headed "What opens on their phone. Most gifts arrive as a "  [1440-04-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN copy-length     section#faq  "Questions people ask first"
+       1 section over 90 words a screen outside the UI mocks ("Questions people ask fir" 143); 62 words a screen across the page (435 words in 7 screens): a tech page says it in about 80 or fewer  [1440-14-copy-length.jpg]
+       fix: cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences
+  WARN nav-current     header.nav
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-06-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [1440-05-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN action-repeat   header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "start a gift"
+       "start a gift" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-17-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN container-edges div.wrap.mo-pc__grid > div.mo-pc__text > ol.mo-pc__steps > li.mo-pc__step:nth-of-type(1)  "Twelve questions about them Who they are"
+       3 text blocks start on a left line at x 106, 26px from the container's left: text starts on the container's left, or on one split line (x 623, 732, 841) (also "Photographs beside each memory D", "The gift draft and its private l") (it is in a scroll scene: told as a WARN) (SR-6)  [1440-rhythm-01-container-edges.jpg]
+       fix: start the text on the container's left, or on the one split line every split shares
+
+1024x768  10 screens  1 FAIL  9 WARN
+  FAIL section-gaps    section#how / section#gift
+       1217px between these sections (never on one screen), +505% against the median 201px
+       fix: use one gap between sections (all within 25% of each other)
+  WARN cut-text        div.mw-rows > div.mw-row:nth-of-type(1) > div > b  "Still late to everything"
+       shortened with an ellipsis (and 5 more like it: "The 7:40 bus", "Pondicherry", "Still late to everything", "Pondicherry, minus the p", ...)  [1024-01-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN scroll-reveal   section#how  "How a gift gets made Twelve questions ab"
+       starts "border-left-color" (0.3 s) the moment it is scrolled into view (an IntersectionObserver) on li.mo-pc__step:nth-of-type(1) (inside a dealt moment's section, [data-moment]: an enter moment is expected on every kind; its still is judged under reduced motion)  [1024-05-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  WARN cta             section#how  "How a gift gets made"
+       a section over 1.5 screens long with no link or button in it  [1024-06-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN cta             section#gift  "What opens on their phone. Most gifts ar"
+       a section over 1.5 screens long with no link or button in it  [1024-07-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN photo-set       div.grid > article.card.card--row:nth-of-type(2) > div.panel > img.frame__img  "photo-f23334231.jpg"
+       4 photographs in more than one look: saturation from 0.25 to 0.62; the odd one out is photo-f23334231.jpg  [1024-08-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN copy-length     h1#hero-h  "Some things deserve more than a message."
+       a headline of 7 words on 4 lines at 54.5px: a paragraph set in display type  [1024-02-copy-length.jpg]
+       fix: cut the heading to one short line (2 to 12 words) and move the rest into the text under it
+  WARN nav-current     header.nav
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1024-04-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [1024-03-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN action-repeat   header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "start a gift"
+       "start a gift" shows 2 times on the first screen at 1024px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1024-09-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+
+820x1180  7 screens  2 FAIL  5 WARN
+  FAIL section-gaps    section#how / section#gift
+       337px between these sections, +80% against the median 187px of gaps at a change of ground  [820-02-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL section-gaps    section#faq / footer#contact
+       344px between these sections, +84% against the median 187px  [820-06-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#how / section#gift
+       uneven space at the edge of a band: 222px outside its edge, 115px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [820-03-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#gift / section#faq
+       uneven space at the edge of a band: 115px outside its edge, 72px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [820-04-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.grid > div.span-5.stack-4 > figure.frame.frame--photo > img.frame__img  "photo-f148558316-960.jpg"
+       4 photographs in more than one look: saturation from 0.20 to 0.54; the odd one out is photo-f148558316-960.jpg  [820-05-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [820-01-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN empty-area      footer#contact  "Make their day a little more special."
+       36% of the section is empty: 320px of empty rows between its content, 4% beside content that covers under half the container, in its 988px of rows (WARN over 35%, FAIL over 50%)  [820-07-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+
+768x1024  8 screens  0 FAIL  4 WARN
+  WARN section-gaps    section#how / section#gift
+       263px between these sections, +40% against the median 188px of gaps at a change of ground  [768-02-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#gift / section#faq
+       uneven space at the edge of a band: 116px outside its edge, 72px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [768-03-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.grid > div.span-5.stack-4 > figure.frame.frame--photo > img.frame__img  "photo-f148558316-960.jpg"
+       4 photographs in more than one look: saturation from 0.20 to 0.54; the odd one out is photo-f148558316-960.jpg  [768-04-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [768-01-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+
+390x844  11 screens  3 FAIL  9 WARN
+  FAIL text-only       section#faq  "Questions people ask first"
+       the closing section is only text: no picture, icon, mock or effect in it  [390-11-text-only.jpg]
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  FAIL section-gaps    section#how / section#gift
+       422px between these sections, +86% against the median 227px of gaps at a change of ground  [390-04-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  FAIL section-gaps    section#faq / footer#contact
+       227px between these sections, +61% against the median 141px  [390-12-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN cta             section#how  "How a gift gets made"
+       a section over 1.5 screens long with no link or button in it  [390-02-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN cta             section#gift  "What opens on their phone. Most gifts ar"
+       a section over 1.5 screens long with no link or button in it  [390-06-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#gift / section#faq
+       296px between these sections, +30% against the median 227px of gaps at a change of ground  [390-08-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#how / section#gift
+       uneven space at the edge of a band: 329px outside its edge, 93px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [390-05-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#gift / section#faq
+       uneven space at the edge of a band: 93px outside its edge, 203px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [390-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN photo-set       div.grid > article.card.card--row:nth-of-type(2) > div.panel > img.frame__img  "photo-f23334231.jpg"
+       4 photographs in more than one look: lightness from 0.24 to 0.60; saturation from 0.25 to 0.65; the odd one out is photo-f23334231.jpg  [390-07-photo-set.jpg]
+       fix: grade the photographs to one look (light, colour, warmth), or replace the odd one out
+  WARN photo-weight    ol.mo-pc__steps > li.mo-pc__step:nth-of-type(3) > figure.mo-pc__visual > img  "photo-f58814361-1280.jpg"
+       3 photographs are 3x or more wider than drawn on the phone, with no srcset: photo-f58814361-1280.jpg is 1280px (260 KB) for a 316px frame; on a phone it arrives late and its frame shows only its ground until then  [390-03-photo-weight.jpg]
+       fix: give each photograph srcset and sizes (a 800px and a 1600px file), or a smaller file: the frame never shows empty
+  WARN button-contrast div.hero-text.grid > div.hero__text.span-5 > div.btn-row > a.btn.btn--secondary  "See an example gift"
+       the button "See an example gift" (#dad4d2) stands only 1.18:1 off the ground around it: it reads as part of the ground, or as switched off  [390-01-button-contrast.jpg]
+       fix: give the button a fill that stands at least 1.5:1 off what is around it, or an outline in the ink
+  WARN empty-area      section#faq  "Questions people ask first"
+       42% of the section is empty: 64px under its last (img.frame__img), 39% beside content that covers under half the container, in its 1544px of rows (WARN over 35%, FAIL over 50%)  [390-10-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+
+first screen at 1280, 1152, 896  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  0 FAIL
+
+checks
+  PASS assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           PASS hero-fill              PASS flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            PASS nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  SKIP hover-spill            PASS overlap-text           PASS collide                
+  PASS tap-size               PASS row-gap                WARN cut-text               
+  PASS fold-cut               PASS marquee                SKIP scroll-linked          
+  WARN scroll-reveal          WARN pinned                 SKIP loop-pause             
+  SKIP reduced-motion         PASS hidden-content         PASS webgl                  
+  PASS no-visual              FAIL text-only              PASS card-visual            
+  SKIP hidden-visual          PASS card-family            PASS card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            PASS button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  WARN cta                    PASS pricing-tiers          FAIL copy-headline          
+  PASS copy-fact              FAIL copy-headings          PASS copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            PASS off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               PASS text-contrast          PASS body-size              
+  PASS busy-ground            FAIL section-gaps           PASS proximity              
+  PASS hole                   PASS links                  SKIP forms                  
+  PASS photo-upscale          WARN photo-set              WARN photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          PASS label-centre           PASS fake-button            
+  PASS stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            PASS fade-cut               
+  WARN photo-weight           WARN copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           WARN button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             SKIP hover                  SKIP hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  PASS visual-caption         PASS visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            PASS section-height         
+  PASS section-air            PASS one-section            PASS one-heading            
+  WARN container-edges        PASS row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  PASS section-tile           WARN empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             PASS focus-visible          
+  PASS focus-hidden           PASS skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              PASS share-meta             
+  WARN action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  PASS form-send              
+
+total  9 FAIL  47 WARN  (crops and report.json in /var/folders/qd/rzgw0ql10_g6w5vg3101mvbr0000gn/T/taste-skill-consistency/localhost-3100)

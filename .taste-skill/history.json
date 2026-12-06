@@ -1,0 +1,25 @@
+{
+ "moments": [
+  {
+   "id": "pinned-chapters",
+   "at": "2026-12-04T07:10:29.547Z",
+   "seed": "a88152dc"
+  },
+  {
+   "id": "giant-type-pass",
+   "at": "2026-12-04T09:03:38.413Z",
+   "seed": "f9d83ea3"
+  }
+ ],
+ "palettes": [
+  "rose-grey-green"
+ ],
+ "types": [
+  "host"
+ ],
+ "dealt": [
+  "host",
+  "outfit",
+  "mona"
+ ]
+}

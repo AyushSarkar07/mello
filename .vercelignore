@@ -1,0 +1,8 @@
+node_modules
+.next
+.data
+.taste-skill
+test-screenshots
+.env*
+!.env.example
+.playwright-cli

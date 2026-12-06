@@ -1,0 +1,4 @@
+[
+  { "check": "copy-headline", "target": "h1#hero-h", "reason": "The client's brief fixes this exact headline; the sub-line and the title name the category (gift websites)." },
+  { "check": "section-gaps", "target": "section#how / section#gift", "reason": "At 390 the three step photographs are sized to fit a 659px iPhone 15 Safari screen (where taller photos ran into the next section); on an 844px screen that leaves extra air." }
+]

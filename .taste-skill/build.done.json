@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://localhost:3100/",
+ "root": null,
+ "kind": "software",
+ "category": "personal gift websites written from your memories",
+ "primary": "Start a gift",
+ "rounds": 3,
+ "start": "2026-12-04T09:09:12.434Z",
+ "by": "gate.mjs --start"
+}
