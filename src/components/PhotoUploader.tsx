@@ -18,6 +18,10 @@ type Props = {
   gift: StudioGift;
   token: string;
   onChange: (g: StudioGift) => void;
+  /** The creator's moments, so each photo can be put with one. Omit to hide the choice. */
+  moments?: string[];
+  pins?: Record<string, number>;
+  onPin?: (photoId: string, moment: number | null) => void;
 };
 
 type Pending = { key: string; name: string; preview: string; video: boolean; progress: number; error?: string };
@@ -87,7 +91,7 @@ async function isHevc(file: File): Promise<boolean> {
 const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
 /** Upload, preview, describe, reorder and remove photos and videos. */
-export default function PhotoUploader({ gift, token, onChange }: Props) {
+export default function PhotoUploader({ gift, token, onChange, moments = [], pins = {}, onPin }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [pending, setPending] = useState<Pending[]>([]);
@@ -325,6 +329,24 @@ export default function PhotoUploader({ gift, token, onChange }: Props) {
                 onBlur={(e) => describe(p.id, e.target.value.trim())}
                 aria-label={`Description for ${p.kind === "video" ? "video" : "photo"} ${i + 1}`}
               />
+              {onPin && moments.some((m) => m.trim()) && (
+                <select
+                  className={`box mt-1.5 min-h-0 py-1.5 text-sm ${pins[p.id] !== undefined ? "border-accent text-ink" : "text-muted"}`}
+                  value={pins[p.id] ?? ""}
+                  onChange={(e) => onPin(p.id, e.target.value === "" ? null : Number(e.target.value))}
+                  aria-label={`Which moment ${p.kind === "video" ? "video" : "photo"} ${i + 1} goes with`}
+                >
+                  <option value="">No particular moment</option>
+                  {moments.map((m, mi) =>
+                    m.trim() ? (
+                      <option key={mi} value={mi}>
+                        With moment {mi + 1}: {m.trim().slice(0, 32)}
+                        {m.trim().length > 32 ? "…" : ""}
+                      </option>
+                    ) : null,
+                  )}
+                </select>
+              )}
             </li>
           ))}
           {pending.map((it) => (

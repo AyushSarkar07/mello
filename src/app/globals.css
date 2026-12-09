@@ -618,6 +618,14 @@ textarea.box {
 /* Polaroids */
 .polaroid { transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out), rotate 400ms var(--ease-out); }
 .polaroid:hover { rotate: 0deg !important; transform: translateY(-3px); }
+
+/* A pile of loose prints: each one sits at its own angle and straightens when touched. */
+.pile-item { position: relative; rotate: calc(var(--pile-tilt, 0deg) * var(--g-tilt, 1)); transition: rotate 450ms var(--ease-out), scale 450ms var(--ease-out); }
+.pile-item:hover, .pile-item:focus-within { rotate: 0deg; scale: 1.05; z-index: 20 !important; }
+/* A moment's prints, fanned like a hand of cards. */
+.fan-print { transition: transform 450ms var(--ease-out), z-index 0s; -webkit-tap-highlight-color: transparent; }
+.fan-print:hover { transform: translate(0, -2%) rotate(0deg) !important; z-index: 20 !important; }
+@media (prefers-reduced-motion: reduce) { .pile-item, .fan-print { transition: none; } }
 .polaroid:active { transform: scale(.98); }
 
 /* Photo reveal module: covered until tapped */

@@ -28,6 +28,12 @@ export const AnswersSchema = z.object({
   milestone: text(160).default(""),
   /** Optional "when" for each memory, used by the timeline. Same order as memories. */
   memoryWhen: z.array(text(40)).max(5).default([]),
+  /** Which one: "Nani, mum's mum", "Elder sister", "Wife". Refines recipientRole. */
+  recipientDetail: text(80).default(""),
+  /** How to refer to them. Empty means: follow the relationship word. */
+  pronoun: z.enum(["she", "he", "they", ""]).catch("").default(""),
+  /** Photos the creator put with a moment: photo id -> index in memories. Unlisted photos are loose. */
+  photoMoments: z.record(z.string().max(40), z.number().int().min(0).max(4)).catch({}).default({}),
 });
 export type Answers = z.infer<typeof AnswersSchema>;
 
@@ -47,6 +53,9 @@ export const emptyAnswers: Answers = {
   mode: "quick",
   milestone: "",
   memoryWhen: [],
+  recipientDetail: "",
+  pronoun: "",
+  photoMoments: {},
 };
 
 /* ------------------------------------------------------------------ */
@@ -135,6 +144,8 @@ export const ChapterSchema = z.object({
   illustration: z.enum(ILLUSTRATIONS).catch("heart").default("heart"),
   /** When it happened, only if the creator said so ("2019", "First year"). Used by the timeline. */
   when: text(60).catch("").default(""),
+  /** Which of the creator's memories this retells (its index), or -1. Keeps their photos with it. */
+  memory: z.number().int().min(-1).max(9).catch(-1).default(-1),
 });
 export type Chapter = z.infer<typeof ChapterSchema>;
 
@@ -169,6 +180,8 @@ export const ContentSchema = z.object({
   notesTitle: text(120).default(""),
   notes: z.array(NoteSchema).max(4).default([]),
   photosTitle: text(120).default(""),
+  /** Photos that belong to no particular moment. Shown together, never sprinkled across moments. */
+  loose: z.array(z.string()).max(40).catch([]).default([]),
   captions: z.record(z.string(), text(280)),
   /** The serious part, on the dark band. */
   promise: z

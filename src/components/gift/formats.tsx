@@ -17,7 +17,9 @@ import {
   PromiseBand,
   Signature,
   SectionHeading,
+  PhotoFan,
   allPhotoIds,
+  loosePhotoIds,
 } from "./parts";
 
 /* ------------------------------------------------------------------ */
@@ -209,19 +211,16 @@ export function LetterBody() {
   const g = useGift();
   const c = g.c;
   const editorial = g.dir === "editorial";
-  const photoIds = allPhotoIds(c, g.photos);
+  // Photos that belong to a moment stay with it below; only loose ones sit between paragraphs,
+  // one at a time and never more than three, so the letter stays a letter.
+  const loose = loosePhotoIds(c, g.photos);
   const ps = paras(c.opening);
-  // One photograph after the first paragraph, then one after every second paragraph.
   const slots = new Map<number, string[]>();
   let next = 0;
-  for (let i = 0; i < ps.length && next < photoIds.length; i++) {
-    if (i === 0 || i % 2 === 1) {
-      const take = i === 0 ? 1 : Math.min(2, photoIds.length - next);
-      slots.set(i, photoIds.slice(next, next + take));
-      next += take;
-    }
+  for (let i = 0; i < ps.length - 1 && next < loose.length && slots.size < 3; i += 2) {
+    slots.set(i, [loose[next++]]);
   }
-  const rest = photoIds.slice(next);
+  const rest = loose.slice(next);
 
   return (
     <>
@@ -266,6 +265,11 @@ export function LetterBody() {
                 <div>
                   <h3 className="g-heading text-[1.6rem]">{ch.heading}</h3>
                   <p className="g-body mt-2 text-pretty text-[1.05rem] text-[var(--g-soft)]">{ch.body}</p>
+                  {ch.photoIds.some((id) => g.photos[id]) && (
+                    <div className="mt-6 max-w-sm">
+                      <PhotoFan ids={ch.photoIds} index={i} />
+                    </div>
+                  )}
                 </div>
               </Section>
             ))}
@@ -306,20 +310,13 @@ export function ScrapbookBody() {
         <SectionHeading title={c.storyTitle || "Pages from us"} />
         <div className="mx-auto max-w-5xl space-y-20 sm:space-y-28">
           {c.chapters.map((ch, i) => {
-            const ids = ch.photoIds.filter((id) => g.photos[id]).slice(0, 2);
+            const ids = ch.photoIds.filter((id) => g.photos[id]).slice(0, 4);
             ids.forEach((id) => placed.add(id));
             const flip = i % 2 === 1;
             return (
               <Section key={ch.id} id={`chapter:${ch.id}`} as="article" className={`g-reveal grid items-center gap-10 sm:grid-cols-2 sm:gap-14`}>
                 <div className={`relative ${flip ? "sm:order-2" : ""} ${ids.length ? "min-h-[18rem]" : ""}`}>
-                  {ids.map((id, k) => (
-                    <div
-                      key={id}
-                      className={k === 0 ? `relative z-10 ${ids.length > 1 ? "w-[74%]" : "mx-auto w-[86%]"}` : "absolute -top-8 right-0 z-20 w-[46%]"}
-                    >
-                      <Polaroid id={id} index={i + k} />
-                    </div>
-                  ))}
+                  {ids.length > 0 && <PhotoFan ids={ids} index={i} />}
                   {!ids.length && (
                     <div className="grid aspect-square w-40 place-items-center rounded-full bg-[var(--g-tint)] p-8 text-[var(--g-accent)] sm:mx-auto">
                       <MomentArt kind={ch.illustration ?? "heart"} />
@@ -455,6 +452,7 @@ export function TimelineBody() {
           </p>
         </div>
       </Section>
+      <Gallery ids={loosePhotoIds(c, g.photos)} title={c.photosTitle || "And in between"} />
       <PromiseBand />
       <Notes />
       <HiddenMessage />

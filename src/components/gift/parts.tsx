@@ -114,9 +114,14 @@ export function Photo({
   );
 }
 
-/** Every photo in the gift, in story order (used by the viewer). */
+/** Every photo in the gift, in story order (used by the viewer): each moment's, then the loose ones. */
 export function allPhotoIds(c: GiftContent, photos: Record<string, StoryPhoto>) {
-  return c.chapters.flatMap((ch) => ch.photoIds).filter((id) => photos[id]);
+  return [...c.chapters.flatMap((ch) => ch.photoIds), ...(c.loose ?? [])].filter((id) => photos[id]);
+}
+
+/** Photos that belong to no particular moment. */
+export function loosePhotoIds(c: GiftContent, photos: Record<string, StoryPhoto>) {
+  return (c.loose ?? []).filter((id) => photos[id]);
 }
 
 export function Lightbox({ ids, photos, captions, focusId, onClose }: { ids: string[]; photos: Record<string, StoryPhoto>; captions: Record<string, string>; focusId: string | null; onClose: () => void }) {
@@ -332,12 +337,93 @@ export function Gallery({ ids: all, title, numeral }: { ids: string[]; title?: s
     );
   }
 
-  // Classic, nostalgic, playful and zine: polaroids, pinned at an angle.
+  // Playful, zine and nostalgic: a pile of prints tossed on the table, each one straightens when touched.
+  if ((g.dir === "playful" || g.dir === "zine" || g.dir === "nostalgic") && ids.length >= 3) {
+    return (
+      <Section id="captions" as="section" label="Photographs" className="overflow-hidden px-4 py-20 sm:px-6 sm:py-28">
+        {title && <SectionHeading numeral={numeral} title={title} />}
+        <ul className="mx-auto flex max-w-5xl flex-wrap items-start justify-center gap-y-2 px-2 sm:gap-y-0">
+          {ids.map((id, i) => (
+            <li
+              key={id}
+              className="g-reveal pile-item -mx-2 w-[52%] sm:-mx-4 sm:w-[30%]"
+              style={{ transitionDelay: `${(i % 4) * 80}ms`, marginTop: `${PILE_DROP[i % PILE_DROP.length]}rem`, zIndex: i % 3 === 1 ? 2 : 1, ["--pile-tilt" as string]: `${PILE_TILT[i % PILE_TILT.length]}deg` }}
+            >
+              <Polaroid id={id} index={i} className="pile-print" />
+            </li>
+          ))}
+        </ul>
+      </Section>
+    );
+  }
+
+  // Classic, and small sets elsewhere: polaroids, pinned at an angle.
   return (
     <Section id="captions" as="section" label="Photographs" className="px-4 py-20 sm:px-6 sm:py-28">
       {title && <SectionHeading numeral={numeral} title={title} />}
       <CountLayout ids={ids} render={(id, i) => <Polaroid id={id} index={i} />} />
     </Section>
+  );
+}
+
+const PILE_TILT = [-7, 5, -3, 8, -5, 3, -8, 6];
+const PILE_DROP = [0, 2.2, 0.6, 1.4, 0, 2.6, 0.8];
+const FAN = [
+  { rotate: -7, x: "-14%", y: "4%" },
+  { rotate: 5, x: "14%", y: "0%" },
+  { rotate: -2, x: "0%", y: "10%" },
+  { rotate: 9, x: "20%", y: "14%" },
+];
+
+/**
+ * A moment's own photographs, fanned out like prints in a hand: one is a single print,
+ * more overlap at angles. Tapping one brings it to the front.
+ */
+export function PhotoFan({ ids, index = 0 }: { ids: string[]; index?: number }) {
+  const g = useGift();
+  const shown = ids.filter((id) => g.photos[id]).slice(0, 4);
+  const [front, setFront] = useState<string | null>(null);
+  if (!shown.length) return null;
+  if (shown.length === 1) return <Polaroid id={shown[0]} index={index} className="mx-auto w-[86%]" />;
+  return (
+    <div className="relative mx-auto w-[78%] pb-[18%]" style={{ minHeight: "16rem" }}>
+      {shown.map((id, k) => {
+        const f = FAN[k];
+        const top = front ? id === front : k === shown.length - 1;
+        return (
+          // The photo inside is already a button (it opens the viewer); touching a print also brings it to the front.
+          <div
+            key={id}
+            onPointerDownCapture={() => setFront(id)}
+            onFocusCapture={() => setFront(id)}
+            className={`fan-print block w-full ${k === 0 ? "relative" : "absolute inset-x-0 top-0"}`}
+            style={{ zIndex: top ? 10 : k + 1, transform: `translate(${f.x}, ${f.y}) rotate(calc(${f.rotate}deg * var(--g-tilt, 1)))` }}
+          >
+            <Polaroid id={id} index={index + k} className="!rotate-0" />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** One photograph as a soft wash of colour behind a section: background, never the subject. */
+export function PhotoWash({ id, strength = "soft" }: { id?: string; strength?: "soft" | "band" }) {
+  const g = useGift();
+  const p = id ? g.photos[id] : null;
+  const src = p ? (p.kind === "video" ? p.poster : p.src) : null;
+  if (!src) return null;
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${strength === "band" ? "-z-10" : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        className={`h-full w-full scale-110 object-cover ${strength === "band" ? "opacity-25 mix-blend-luminosity blur-[2px]" : "opacity-[0.16] blur-[10px] saturate-[1.2]"}`}
+        style={{ objectPosition: (id && g.c.focus[id]) || "50% 50%" }}
+      />
+      {strength === "soft" && <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--g-bg)_15%,transparent_75%)]" />}
+    </div>
   );
 }
 
@@ -505,7 +591,8 @@ export function PromiseBand({ numeral }: { numeral?: string }) {
   const p = g.c.promise ?? { title: "", body: "", closingLine: "" };
   if (!p.title && !p.body) return null;
   return (
-    <Section id="promise" as="section" label={p.title || "What I want you to know"} className="relative overflow-hidden bg-[var(--g-band)] px-6 py-24 text-[var(--g-band-ink)] sm:py-32">
+    <Section id="promise" as="section" label={p.title || "What I want you to know"} className="relative isolate overflow-hidden bg-[var(--g-band)] px-6 py-24 text-[var(--g-band-ink)] sm:py-32">
+      {g.dir !== "minimal" && g.dir !== "editorial" && <PhotoWash id={allPhotoIds(g.c, g.photos).filter((id) => g.photos[id]?.src || g.photos[id]?.poster).at(-1)} strength="band" />}
       {g.dir === "classic" && (
         <svg aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-6 w-full text-[var(--g-bg)] sm:h-10">
           <path d="M0 0h1440v8C1100 40 340 40 0 8Z" fill="currentColor" />
@@ -856,7 +943,9 @@ export function CoverBackdrop() {
   const g = useGift();
   const first = allPhotoIds(g.c, g.photos).find((id) => g.photos[id]?.kind !== "video" || g.photos[id]?.poster);
   const p = first ? g.photos[first] : null;
-  if (g.dir !== "cinematic" || !p?.src) return null;
+  if (!p?.src || !first) return null;
+  if (g.dir === "dreamy" || g.dir === "nostalgic" || g.dir === "playful" || g.dir === "classic") return <PhotoWash id={first} />;
+  if (g.dir !== "cinematic") return null;
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}

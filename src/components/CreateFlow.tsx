@@ -6,7 +6,9 @@ import Wordmark from "@/components/Wordmark";
 import YourGifts from "@/components/YourGifts";
 import PhotoUploader from "@/components/PhotoUploader";
 import { aiChange, api, ApiError, rememberGift, tokenFor } from "@/lib/client";
+import { shrinkPhoto } from "@/lib/shrink";
 import { emptyAnswers, TONES, type Answers, type StudioGift } from "@/lib/schema";
+import { guessPronoun, isFestival, isPlural, pron, pronounOf, rel, type Pronoun, type Rel } from "@/lib/relationship";
 
 /* ------------------------------------------------------------------ */
 /* The conversation                                                    */
@@ -33,27 +35,230 @@ type Step = {
 
 const them = (a: Answers) => a.recipientName.trim() || "them";
 const occ = (a: Answers) => a.occasion.toLowerCase();
-const role = (a: Answers) => `${a.recipientRole} ${a.relationship}`.toLowerCase();
-const isParent = (a: Answers) => /\b(mum|mom|dad|parent|grand)/.test(role(a));
-const isPartner = (a: Answers) => /partner|girlfriend|boyfriend|wife|husband|fianc/.test(role(a));
+const isParent = (a: Answers) => rel(a) === "parent" || rel(a) === "grandparent";
+const isPartner = (a: Answers) => rel(a) === "partner";
 const personal = (a: Answers) => a.mode === "personal";
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** "has" or "have", for the name they gave ("Nani and Nana have…"). */
+const has = (a: Answers) => (isPlural(a) ? "have" : "has");
+
+/* ------------------------------------------------------------------ */
+/* "Which one?" Grandparents have two sides, siblings are older or     */
+/* younger, and the answer also tells us she, he or they.              */
+/* ------------------------------------------------------------------ */
+
+type Detail = { label: string; pronoun: Pronoun };
+const DETAILS: Partial<Record<Rel, { ask: string; hint: string; options: Detail[] }>> = {
+  grandparent: {
+    ask: "Which grandparent?",
+    hint: "Mum's side or dad's side. Or say it your way: Grandma, Ajji, Thatha.",
+    options: [
+      { label: "Nani (mum's mum)", pronoun: "she" },
+      { label: "Nana (mum's dad)", pronoun: "he" },
+      { label: "Dadi (dad's mum)", pronoun: "she" },
+      { label: "Dadu (dad's dad)", pronoun: "he" },
+      { label: "Nani and Nana", pronoun: "they" },
+      { label: "Dadi and Dadu", pronoun: "they" },
+    ],
+  },
+  sibling: {
+    ask: "Which sibling?",
+    hint: "Older or younger changes how it's written.",
+    options: [
+      { label: "Elder sister", pronoun: "she" },
+      { label: "Younger sister", pronoun: "she" },
+      { label: "Elder brother", pronoun: "he" },
+      { label: "Younger brother", pronoun: "he" },
+      { label: "Twin", pronoun: "they" },
+    ],
+  },
+  partner: {
+    ask: "And they're your…",
+    hint: "So the words fit. Or say it your way.",
+    options: [
+      { label: "Girlfriend", pronoun: "she" },
+      { label: "Boyfriend", pronoun: "he" },
+      { label: "Wife", pronoun: "she" },
+      { label: "Husband", pronoun: "he" },
+      { label: "Fiancée", pronoun: "she" },
+      { label: "Fiancé", pronoun: "he" },
+    ],
+  },
+  child: {
+    ask: "Son or daughter?",
+    hint: "Or say it your way.",
+    options: [
+      { label: "Daughter", pronoun: "she" },
+      { label: "Son", pronoun: "he" },
+    ],
+  },
+  relative: {
+    ask: "Which relative?",
+    hint: "Or say it your way: Masi, Tauji, Aunty Meera.",
+    options: [
+      { label: "Mausi (mum's sister)", pronoun: "she" },
+      { label: "Mamaji (mum's brother)", pronoun: "he" },
+      { label: "Bua (dad's sister)", pronoun: "she" },
+      { label: "Chacha (dad's brother)", pronoun: "he" },
+      { label: "Cousin", pronoun: "they" },
+    ],
+  },
+};
+/** Ones the role already pins down ("my nani", "my elder sister", "my wife") skip the question. */
+const SPECIFIC = /\b(nani|nana|nanu|dadi|dadu|dada|dadaji|nanaji|maternal|paternal|mum's|mom's|dad's|mother's|father's|elder|older|younger|little|big|twin|didi|bhaiya|bhai|sister|brother|girlfriend|boyfriend|wife|husband|fianc\w*|son|daughter|aunt|aunty|auntie|uncle|mausi|masi|mami|mamaji|bua|chacha|chachi|tau|tauji|tai|cousin|niece|nephew|in-law)\b/;
+function detailFor(a: Answers) {
+  const d = DETAILS[rel({ recipientRole: a.recipientRole })];
+  if (!d) return null;
+  const guess = guessPronoun({ recipientRole: a.recipientRole });
+  // "My grandmother" still needs a side, but only the grandmothers make sense.
+  return guess === "they" ? d : { ...d, options: d.options.filter((o) => o.pronoun === guess) };
+}
+const needsDetail = (a: Answers) => Boolean(detailFor(a)) && !SPECIFIC.test(a.recipientRole.toLowerCase()) && !isPlural({ recipientRole: a.recipientRole });
+const detailPronoun = (a: Answers, label: string): Pronoun | "" => detailFor(a)?.options.find((o) => o.label === label)?.pronoun ?? "";
+
+/* ------------------------------------------------------------------ */
 
 function milestoneAsk(a: Answers): { ask: string; hint: string; placeholder: string } {
   const o = occ(a);
-  if (/birthday/.test(o)) return { ask: `Which birthday is it?`, hint: "Only if it's one worth mentioning.", placeholder: "Her 30th" };
-  if (/anniversar/.test(o))
-    return { ask: isParent(a) ? "How many years?" : "How long have you been together?", hint: "We'll only use the number you give.", placeholder: isParent(a) ? "Thirty years" : "Four years in March" };
-  if (/farewell|leaving|goodbye/.test(o)) return { ask: `Where is ${them(a)} off to?`, hint: "A new job, a new city, a new chapter.", placeholder: "A new job in Berlin" };
-  if (/propos/.test(o)) return { ask: "How will they open it?", hint: "This stays between us. It helps the ending land.", placeholder: "On the roof, I'll be right behind her" };
-  if (/thank/.test(o)) return { ask: "What are you thanking them for?", hint: "The big thing, or the small one.", placeholder: "Getting me through final year" };
-  return { ask: "What made you want to make this now?", hint: "There's usually a reason.", placeholder: "She's had a hard month" };
+  const p = pron(a);
+  const k = rel(a);
+  if (/birthday/.test(o)) {
+    const age = k === "grandparent" ? "80th" : k === "parent" ? "60th" : k === "child" ? "18th" : "30th";
+    return { ask: "Which birthday is it?", hint: "Only if it's one worth mentioning.", placeholder: p.subj === "they" ? `The ${age}` : `${cap(p.poss)} ${age}` };
+  }
+  if (/work anniversar/.test(o)) return { ask: `How long has ${them(a)} been there?`, hint: "We'll only use the number you give.", placeholder: "Five years this June" };
+  if (/anniversar/.test(o)) {
+    if (k === "parent" || k === "grandparent") return { ask: "How many years are they celebrating?", hint: "We'll only use the number you give.", placeholder: "Fifty years" };
+    if (k === "partner") return { ask: "How long have you been together?", hint: "We'll only use the number you give.", placeholder: "Four years in March" };
+    return { ask: "How many years is it?", hint: "We'll only use the number you give.", placeholder: "Ten years" };
+  }
+  if (/farewell|leaving|goodbye|moving/.test(o)) return { ask: `Where is ${them(a)} off to?`, hint: "A new job, a new city, a new chapter.", placeholder: "A new job in Berlin" };
+  if (/propos/.test(o)) return { ask: `How will ${p.subj} open it?`, hint: "This stays between us. It helps the ending land.", placeholder: `On the roof, I'll be right behind ${p.obj}` };
+  if (/thank/.test(o)) return { ask: `What are you thanking ${them(a)} for?`, hint: "The big thing, or the small one.", placeholder: isParent(a) ? "Everything, but mostly the last year" : "Getting me through final year" };
+  if (/graduat/.test(o)) return { ask: `What is ${them(a)} graduating from?`, hint: "The course, the school, the years it took.", placeholder: "Engineering, finally" };
+  if (/promot|new job|new role/.test(o)) return { ask: "What's the new role?", hint: "We'll use it as you write it.", placeholder: "Head of Design" };
+  if (/retire/.test(o)) return { ask: `How long did ${them(a)} work there?`, hint: "We'll only use what you give.", placeholder: "Thirty-two years at the bank" };
+  return { ask: "What made you want to make this now?", hint: "There's usually a reason.", placeholder: `${cap(p.has)} had a hard month` };
+}
+
+function occasionOptions(a: Answers): string[] {
+  const p = pron(a);
+  const many = isPlural(a);
+  switch (rel(a)) {
+    case "partner":
+      return ["Birthday", "Anniversary", "Valentine's Day", "Proposal", "Just because"];
+    case "parent":
+      if (many) return ["Their anniversary", "Thank you", "Retirement", "Just because"];
+      return ["Birthday", ...(p.subj === "he" ? ["Father's Day"] : p.subj === "she" ? ["Mother's Day"] : []), "Parents' anniversary", "Retirement", "Thank you", "Just because"];
+    case "grandparent":
+      if (many) return ["Their anniversary", "Thank you", "Just because"];
+      return ["Birthday", "Thank you", "Grandparents' anniversary", "Just because"];
+    case "sibling":
+      return ["Birthday", "Raksha Bandhan", "Bhai Dooj", "Wedding", "Farewell", "Just because"];
+    case "child":
+      return ["Birthday", "Graduation", "Moving out", "Wedding", "Just because"];
+    case "relative":
+      return ["Birthday", "Wedding", "Thank you", "Just because"];
+    case "colleague":
+      return ["Farewell", "Thank you", "Birthday", "Promotion", "Work anniversary", "Retirement"];
+    default:
+      return ["Birthday", "Farewell", "Friendship Day", "Wedding", "Thank you", "Just because"];
+  }
+}
+
+/** The "you two" question, asked the way it makes sense for this bond. Nobody asks how you met your mum. */
+function bondAsk(a: Answers): { ask: string; hint: string; placeholder: string } {
+  const p = pron(a);
+  const n = them(a);
+  switch (rel(a)) {
+    case "partner":
+      return { ask: "How did you two meet?", hint: "The real version, not the one you tell at parties. A line is enough.", placeholder: "A friend's terrible birthday party, 2019" };
+    case "parent":
+      return { ask: `What ${has(a)} ${n} always done for you?`, hint: `The thing you've never quite thanked ${p.obj} for. A line is enough.`, placeholder: "Waited up for me, every single night" };
+    case "grandparent":
+      return { ask: `What was it like at ${n}'s place?`, hint: "The food, the smells, the rules that only applied there.", placeholder: "Pickle drying in the sun, cartoons after lunch" };
+    case "sibling":
+      return { ask: "What were you two like growing up?", hint: "Allies, rivals, both. A line is enough.", placeholder: "Fought over the remote, covered for each other always" };
+    case "child":
+      return { ask: `What has it been like watching ${n} grow up?`, hint: "A line is enough.", placeholder: "Too fast, mostly" };
+    case "relative":
+      return { ask: `What's ${n} like to you?`, hint: "The aunt who spoils you, the uncle who calls every Sunday. A line is enough.", placeholder: "The one I call before I call my parents" };
+    case "colleague":
+      return { ask: `How did you end up working with ${n}?`, hint: "A line is enough.", placeholder: "Same team, same broken coffee machine" };
+    default:
+      return { ask: `How did you and ${n} become friends?`, hint: "A line is enough.", placeholder: "Roommates in first year, never really moved out" };
+  }
+}
+
+function describePlaceholder(a: Answers): string {
+  switch (rel(a)) {
+    case "parent":
+      return "Strict, secretly soft, feeds everyone";
+    case "grandparent":
+      return "Sharp, stubborn, always has sweets";
+    case "partner":
+      return "Calm, nosy, terrible at directions";
+    case "child":
+      return "Curious, stubborn, funnier than me";
+    case "colleague":
+      return "Unflappable, generous, owns every whiteboard";
+    default:
+      return "Loud, kind, always late";
+  }
 }
 
 function memoryHint(a: Answers): string {
-  if (isParent(a)) return "Small and specific: something they did that you only understood later, a kitchen, a car journey, a phrase they always say.";
-  if (isPartner(a)) return "Small and specific: the date that went wrong, the thing they do when they think nobody's looking, the moment you knew.";
-  if (/colleague|boss|team|mentor/.test(role(a))) return "Small and specific: a meeting they saved, a habit everyone noticed, the day you realised they were good.";
-  return "Small and specific: the night you still bring up, the trip that went wrong, something ordinary you think about.";
+  switch (rel(a)) {
+    case "parent":
+    case "grandparent":
+    case "relative":
+      return "Small and specific: something they did that you only understood later, a kitchen, a car journey, a phrase they always say.";
+    case "partner":
+      return "Small and specific: the date that went wrong, the thing they do when they think nobody's looking, the moment you knew.";
+    case "sibling":
+      return "Small and specific: a fight you still argue about, the time they covered for you, a holiday everyone remembers differently.";
+    case "child":
+      return "Small and specific: a first, a bedtime question, the day they surprised you.";
+    case "colleague":
+      return "Small and specific: a meeting they saved, a habit everyone noticed, the day you realised they were good.";
+    default:
+      return "Small and specific: the night you still bring up, the trip that went wrong, something ordinary you think about.";
+  }
+}
+
+function namePlaceholder(a: Answers): string {
+  const p = pronounOf(a);
+  // "Nani (mum's mum)" -> "Nani"; "Nani and Nana" stays as it is.
+  const fromDetail = a.recipientDetail.replace(/\s*\(.*\)\s*/, "").trim();
+  switch (rel(a)) {
+    case "parent":
+      return isPlural(a) ? "Mum and Dad" : p === "he" ? "Papa" : p === "she" ? "Maa" : "Ma";
+    case "grandparent":
+    case "relative":
+      return fromDetail && fromDetail !== "Cousin" ? fromDetail : p === "he" ? "Dadu" : "Nani";
+    case "sibling":
+      return /elder/i.test(a.recipientDetail) ? (p === "he" ? "Bhaiya" : "Didi") : p === "he" ? "Arjun" : "Riya";
+    case "child":
+    case "partner":
+      return p === "he" ? "Arjun" : "Riya";
+    default:
+      return p === "he" ? "Kabir" : "Riya";
+  }
+}
+
+function signPlaceholder(a: Answers): string {
+  switch (rel(a)) {
+    case "parent":
+      return "Your favourite child";
+    case "grandparent":
+      return "Your favourite grandchild";
+    case "sibling":
+      return "Your better sibling";
+    case "child":
+      return "Mum";
+    default:
+      return "Kabir";
+  }
 }
 
 const STEPS: Step[] = [
@@ -61,21 +266,46 @@ const STEPS: Step[] = [
     id: "role",
     kind: "choice",
     key: "recipientRole",
-    options: () => ["My partner", "My best friend", "My mum", "My dad", "My sibling", "A friend", "A colleague"],
+    options: () => ["My partner", "My best friend", "My mum", "My dad", "My parents", "My sibling", "My grandparent", "My child", "A relative", "A friend", "A colleague"],
     ask: () => "Who are we making this for?",
     hint: () => "Tap one, or say it your way.",
     placeholder: () => "My grandmother",
     autoNext: true,
   },
-  { id: "name", kind: "line", key: "recipientName", ask: () => "What do you call them?", hint: () => "Their name, or the nickname only you use.", placeholder: () => "Riya", max: 60 },
+  {
+    id: "which",
+    kind: "choice",
+    key: "recipientDetail",
+    options: (a) => detailFor(a)?.options.map((o) => o.label) ?? [],
+    ask: (a) => detailFor(a)?.ask ?? "Which one?",
+    hint: (a) => detailFor(a)?.hint ?? "Or say it your way.",
+    placeholder: () => "Say it your way",
+    autoNext: true,
+    optional: true,
+    when: needsDetail,
+  },
+  {
+    id: "name",
+    kind: "line",
+    key: "recipientName",
+    ask: (a) => `What do you call ${pron(a).obj}?`,
+    hint: (a) =>
+      rel(a) === "parent" || rel(a) === "grandparent" || rel(a) === "relative"
+        ? "Whatever you actually say at home, or a name."
+        : isPlural(a)
+          ? "Their names, the way you'd say them together."
+          : `${cap(pron(a).poss)} name, or the nickname only you use.`,
+    placeholder: namePlaceholder,
+    max: 60,
+  },
   {
     id: "occasion",
     kind: "choice",
     key: "occasion",
-    options: (a) => (isPartner(a) ? ["Birthday", "Anniversary", "Proposal", "Just because"] : isParent(a) ? ["Birthday", "Anniversary", "Thank you", "Just because"] : ["Birthday", "Farewell", "Friendship", "Thank you", "Just because"]),
+    options: occasionOptions,
     ask: (a) => `What's the occasion for ${them(a)}?`,
     hint: () => "Or describe it in your own words.",
-    placeholder: () => "Her first marathon",
+    placeholder: (a) => `${cap(pron(a).poss)} first marathon`,
     autoNext: true,
   },
   {
@@ -87,16 +317,17 @@ const STEPS: Step[] = [
     placeholder: (a) => milestoneAsk(a).placeholder,
     optional: true,
     max: 160,
-    when: (a) => a.occasion.trim().length > 0,
+    // Raksha Bandhan or Mother's Day needs no "which one?".
+    when: (a) => a.occasion.trim().length > 0 && !isFestival(a.occasion),
   },
   { id: "mode", kind: "mode", ask: (a) => `How much do you want to tell me about ${them(a)}?`, hint: () => "Both make a complete gift. You can add more later." },
   {
     id: "relationship",
     kind: "line",
     key: "relationship",
-    ask: (a) => `How did you and ${them(a)} end up in each other's lives?`,
-    hint: () => "A line is enough.",
-    placeholder: () => "Roommates in first year, never really moved out",
+    ask: (a) => bondAsk(a).ask,
+    hint: (a) => bondAsk(a).hint,
+    placeholder: (a) => bondAsk(a).placeholder,
     optional: true,
     max: 160,
     when: personal,
@@ -105,9 +336,9 @@ const STEPS: Step[] = [
     id: "describe",
     kind: "line",
     key: "describe",
-    ask: (a) => `If I were about to meet ${them(a)}, how would you describe them?`,
-    hint: () => "Not their CV. Three words, or a sentence.",
-    placeholder: () => "Loud, kind, always late",
+    ask: (a) => `If I were about to meet ${them(a)}, how would you describe ${pron(a).obj}?`,
+    hint: (a) => `Not ${pron(a).poss} CV. Three words, or a sentence.`,
+    placeholder: describePlaceholder,
     optional: true,
     max: 400,
     when: personal,
@@ -122,8 +353,8 @@ const STEPS: Step[] = [
     id: "jokes",
     kind: "long",
     key: "jokes",
-    ask: () => "Anything only the two of you would get?",
-    hint: () => "An inside joke, a nickname, a phrase. It might end up hidden somewhere for them to find.",
+    ask: (a) => (rel(a) === "colleague" ? "Anything only your team would get?" : isPlural(a) ? "Anything only your family would get?" : "Anything only the two of you would get?"),
+    hint: (a) => `An inside joke, a nickname, a phrase. It might end up hidden somewhere for ${pron(a).obj} to find.`,
     placeholder: () => "The 'one minute' thing",
     optional: true,
     max: 800,
@@ -135,7 +366,7 @@ const STEPS: Step[] = [
     key: "message",
     ask: (a) => `What do you want ${them(a)} to know?`,
     hint: () => "Write it however it comes out. Your words are kept; they're only shaped gently.",
-    placeholder: (a) => (isParent(a) ? "I never say thank you properly, so…" : "I never say this enough, so…"),
+    placeholder: (a) => (isParent(a) || rel(a) === "relative" ? "I never say thank you properly, so…" : rel(a) === "child" ? "I don't say it enough, but I'm proud of you…" : "I never say this enough, so…"),
     optional: true,
     max: 1500,
   },
@@ -143,9 +374,9 @@ const STEPS: Step[] = [
     id: "feeling",
     kind: "long",
     key: "feeling",
-    ask: (a) => `How do you want ${them(a)} to feel when they've read it?`,
+    ask: (a) => `How do you want ${them(a)} to feel once ${pron(a).has} read it?`,
     hint: () => "Seen, laughed at, missed, proud.",
-    placeholder: () => "Like the main character, for once",
+    placeholder: (a) => (isParent(a) ? "Like all of it was worth it" : "Like the main character, for once"),
     optional: true,
     max: 400,
     when: personal,
@@ -158,9 +389,18 @@ const STEPS: Step[] = [
     ask: () => "When is it?",
     hint: () => "Only if you'd like it to stay locked until the day. You can set the exact time later.",
     optional: true,
-    when: (a) => personal(a) && /birthday|anniversar/.test(occ(a)),
+    when: (a) => personal(a) && (/birthday|anniversar|wedding|propos/.test(occ(a)) || isFestival(a.occasion)),
   },
-  { id: "from", kind: "line", key: "fromName", ask: () => "Last one. How should it be signed?", hint: () => "Your name, or what they call you.", placeholder: () => "Kabir", optional: true, max: 60 },
+  {
+    id: "from",
+    kind: "line",
+    key: "fromName",
+    ask: () => "Last one. How should it be signed?",
+    hint: (a) => `Your name, or what ${pron(a).subj} call${pron(a).s} you.`,
+    placeholder: signPlaceholder,
+    optional: true,
+    max: 60,
+  },
 ];
 
 const TONE_LABEL: Record<(typeof TONES)[number], string> = {
@@ -227,8 +467,9 @@ export default function CreateFlow() {
       // Arrived from "Who would you make one for?" on the landing page.
       const who = new URLSearchParams(window.location.search).get("for");
       if (who && who.length <= 80) {
-        setAnswers({ ...emptyAnswers, recipientRole: who });
-        setStepId("name");
+        const a = { ...emptyAnswers, recipientRole: who };
+        setAnswers(a);
+        setStepId(needsDetail(a) ? "which" : "name");
       }
       setRestored("yes");
     }
@@ -255,8 +496,14 @@ export default function CreateFlow() {
     latest.current = answers;
   }, [answers]);
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => {
-    latest.current = { ...latest.current, [k]: v };
-    setAnswers((a) => ({ ...a, [k]: v }));
+    const prev = latest.current;
+    let patch: Partial<Answers> = { [k]: v };
+    // A new "who" makes the old "which one" and pronoun wrong.
+    if (k === "recipientRole" && v !== prev.recipientRole) patch = { ...patch, recipientDetail: "", pronoun: "" };
+    // A tapped "Nani (mum's mum)" says she; typed words are read by guessPronoun instead.
+    if (k === "recipientDetail") patch = { ...patch, pronoun: detailPronoun(prev, String(v)) === "they" ? "" : detailPronoun(prev, String(v)) };
+    latest.current = { ...prev, ...patch };
+    setAnswers((a) => ({ ...a, ...patch }));
   };
   const activeFor = (a: Answers) => STEPS.filter((s) => !s.when || s.when(a));
   const active = useMemo(() => activeFor(answers), [answers]);
@@ -281,20 +528,91 @@ export default function CreateFlow() {
     go(list.findIndex((x) => x.id === step.id) + 1, list);
   }
 
+  /** Saves the answers so far, starting the gift on the server if needed. Photos need a gift to belong to. */
+  async function ensureGift(): Promise<{ id: string; token: string; gift: StudioGift }> {
+    const a = latest.current;
+    if (giftId && token) {
+      const g = await api<StudioGift>(`/api/gifts/${giftId}`, token, { method: "PATCH", body: JSON.stringify({ answers: a }) });
+      setGift(g);
+      return { id: giftId, token, gift: g };
+    }
+    const res = await fetch("/api/gifts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers: a }) });
+    const data = (await res.json().catch(() => ({}))) as { id?: string; editToken?: string; error?: string };
+    if (!res.ok || !data.id || !data.editToken) throw new Error(data.error || "We couldn't start your gift. Please try again.");
+    rememberGift({ id: data.id, editToken: data.editToken, recipientName: a.recipientName, createdAt: new Date().toISOString() });
+    const g = await api<StudioGift>(`/api/gifts/${data.id}`, data.editToken);
+    setGiftId(data.id);
+    setGift(g);
+    return { id: data.id, token: data.editToken, gift: g };
+  }
+
   async function toPhotos() {
     setError(null);
     setSaving(true);
     try {
-      if (giftId && token) {
-        setGift(await api(`/api/gifts/${giftId}`, token, { method: "PATCH", body: JSON.stringify({ answers }) }));
-      } else {
-        const res = await fetch("/api/gifts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers }) });
-        const data = (await res.json().catch(() => ({}))) as { id?: string; editToken?: string; error?: string };
-        if (!res.ok || !data.id || !data.editToken) throw new Error(data.error || "We couldn't start your gift. Please try again.");
-        rememberGift({ id: data.id, editToken: data.editToken, recipientName: answers.recipientName, createdAt: new Date().toISOString() });
-        setGiftId(data.id);
-      }
+      await ensureGift();
       setStage("photos");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "We couldn't save your answers.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /** Photos added inside a moment: uploaded now and kept with that moment. */
+  const [momentBusy, setMomentBusy] = useState<number | null>(null);
+  const [momentError, setMomentError] = useState<string | null>(null);
+  async function addMomentPhotos(moment: number, files: File[]) {
+    const images = files.filter((f) => f.type.startsWith("image/") || /\.(jpe?g|png|webp|hei[cf])$/i.test(f.name));
+    setMomentError(files.length > images.length ? "Videos can be added on the photos step, a little later." : null);
+    if (!images.length) return;
+    setMomentBusy(moment);
+    try {
+      const g0 = await ensureGift();
+      let g = g0.gift;
+      const pins = { ...latest.current.photoMoments };
+      for (const f of images.slice(0, 6)) {
+        const form = new FormData();
+        form.append("photos", await shrinkPhoto(f));
+        const before = new Set(g.photos.map((p) => p.id));
+        const res = await api<{ gift: StudioGift; rejected: { name: string; reason: string }[] }>(`/api/gifts/${g0.id}/photos`, g0.token, { method: "POST", body: form });
+        if (res.rejected.length) setMomentError(`${res.rejected[0].name} ${res.rejected[0].reason}.`);
+        g = res.gift;
+        for (const p of g.photos) if (!before.has(p.id)) pins[p.id] = moment;
+      }
+      setGift(g);
+      set("photoMoments", pins);
+    } catch (e) {
+      setMomentError(e instanceof Error ? e.message : "That photo didn't upload. Try again?");
+    } finally {
+      setMomentBusy(null);
+    }
+  }
+  async function removeMomentPhoto(pid: string) {
+    if (!giftId || !token) return;
+    try {
+      setGift(await api(`/api/gifts/${giftId}/photos/${pid}`, token, { method: "DELETE" }));
+      const pins = { ...latest.current.photoMoments };
+      delete pins[pid];
+      set("photoMoments", pins);
+    } catch {
+      setMomentError("Couldn't remove that photo.");
+    }
+  }
+  const pinPhoto = (pid: string, moment: number | null) => {
+    const pins = { ...latest.current.photoMoments };
+    if (moment === null) delete pins[pid];
+    else pins[pid] = moment;
+    set("photoMoments", pins);
+  };
+
+  /** The photo links may have changed on the photos step: save them before writing. */
+  async function toCreate() {
+    setError(null);
+    setSaving(true);
+    try {
+      await ensureGift();
+      setStage("create");
     } catch (e) {
       setError(e instanceof Error ? e.message : "We couldn't save your answers.");
     } finally {
@@ -355,7 +673,14 @@ export default function CreateFlow() {
         )}
 
         {/* Wait for the saved draft (or ?for=) before showing a question, so nothing flashes and jumps. */}
-        {restored !== "no" && stage === "ask" && <Question key={step.id} step={step} answers={answers} set={set} onNext={next} />}
+        {restored !== "no" && stage === "ask" && <Question
+            key={step.id}
+            step={step}
+            answers={answers}
+            set={set}
+            onNext={next}
+            photos={{ list: gift?.photos ?? [], busy: momentBusy, error: momentError, add: addMomentPhotos, remove: removeMomentPhoto }}
+          />}
         {stage === "review" && (
           <Review
             answers={answers}
@@ -379,7 +704,7 @@ export default function CreateFlow() {
             <p className="mt-4 max-w-xl text-[1.1rem] leading-relaxed text-ink-soft">
               Drop in as many as you like. A few words about each one helps us place it beside the right moment. No photos is fine too.
             </p>
-            <div className="mt-10">{gift && token ? <PhotoUploader gift={gift} token={token} onChange={setGift} /> : <p className="text-muted">Saving your answers first…</p>}</div>
+            <div className="mt-10">{gift && token ? <PhotoUploader gift={gift} token={token} onChange={setGift} moments={answers.memories} pins={answers.photoMoments} onPin={pinPhoto} /> : <p className="text-muted">Saving your answers first…</p>}</div>
           </div>
         )}
 
@@ -421,7 +746,7 @@ export default function CreateFlow() {
               <button type="button" className="btn btn-quiet" onClick={() => setStage("review")}>
                 ← Back
               </button>
-              <button type="button" className="btn btn-ink" onClick={() => setStage("create")} disabled={!gift}>
+              <button type="button" className="btn btn-ink" onClick={toCreate} disabled={!gift || saving}>
                 {gift?.photos.length ? `Make it with ${gift.photos.length} photo${gift.photos.length === 1 ? "" : "s"}` : "Make it without photos"}
               </button>
             </>
@@ -447,7 +772,21 @@ function canContinue(s: Step, a: Answers): boolean {
 
 /* ------------------------------------------------------------------ */
 
-function Question({ step, answers, set, onNext }: { step: Step; answers: Answers; set: <K extends keyof Answers>(k: K, v: Answers[K]) => void; onNext: (force?: boolean) => void }) {
+type MomentPhotos = { list: StudioGift["photos"]; busy: number | null; error: string | null; add: (moment: number, files: File[]) => void; remove: (photoId: string) => void };
+
+function Question({
+  step,
+  answers,
+  set,
+  onNext,
+  photos,
+}: {
+  step: Step;
+  answers: Answers;
+  set: <K extends keyof Answers>(k: K, v: Answers[K]) => void;
+  onNext: (force?: boolean) => void;
+  photos: MomentPhotos;
+}) {
   const first = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   useEffect(() => {
     // Don't pop the keyboard over chip questions on phones.
@@ -491,7 +830,7 @@ function Question({ step, answers, set, onNext }: { step: Step; answers: Answers
               ))}
             </div>
             <label className="mt-9 block text-sm text-muted" htmlFor={`free-${step.id}`}>
-              Someone else? Say it your way
+              {step.id === "role" ? "Someone else? Say it your way" : step.id === "occasion" ? "Something else? Say it your way" : "Or say it your way"}
             </label>
             <input
               id={`free-${step.id}`}
@@ -520,6 +859,19 @@ function Question({ step, answers, set, onNext }: { step: Step; answers: Answers
           />
         )}
 
+        {step.id === "name" && !isPlural(answers) && (
+          <fieldset className="mt-8">
+            <legend className="text-sm text-muted">When I write about {answers.recipientName.trim() || "them"}, I&rsquo;ll say</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(["she", "he", "they"] as const).map((p) => (
+                <button key={p} type="button" className="chip" aria-pressed={pronounOf(answers) === p} onClick={() => set("pronoun", p)}>
+                  {p === "she" ? "She / her" : p === "he" ? "He / him" : "They / them"}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
         {step.kind === "date" && (
           <input ref={first} type="date" className="field max-w-xs" value={answers.occasionDate} onChange={(e) => set("occasionDate", e.target.value)} onKeyDown={enter} aria-label="Date of the occasion" />
         )}
@@ -537,7 +889,7 @@ function Question({ step, answers, set, onNext }: { step: Step; answers: Answers
           />
         )}
 
-        {step.kind === "memories" && <Memories answers={answers} set={set} firstRef={first} />}
+        {step.kind === "memories" && <Memories answers={answers} set={set} firstRef={first} photos={photos} />}
 
         {step.kind === "tones" && (
           <div className="flex flex-wrap gap-2">
@@ -582,7 +934,17 @@ function Question({ step, answers, set, onNext }: { step: Step; answers: Answers
   );
 }
 
-function Memories({ answers, set, firstRef }: { answers: Answers; set: <K extends keyof Answers>(k: K, v: Answers[K]) => void; firstRef: React.RefObject<(HTMLInputElement & HTMLTextAreaElement) | null> }) {
+function Memories({
+  answers,
+  set,
+  firstRef,
+  photos,
+}: {
+  answers: Answers;
+  set: <K extends keyof Answers>(k: K, v: Answers[K]) => void;
+  firstRef: React.RefObject<(HTMLInputElement & HTMLTextAreaElement) | null>;
+  photos: MomentPhotos;
+}) {
   const min = answers.mode === "personal" ? 3 : 1;
   const filled = answers.memories.filter((m) => m.trim()).length;
   const length = Math.min(5, Math.max(min, answers.memories.length));
@@ -618,15 +980,61 @@ function Memories({ answers, set, firstRef }: { answers: Answers; set: <K extend
                 aria-label={`When moment ${i + 1} happened`}
               />
             )}
+            {m.trim() && <MomentPhotoRow moment={i} answers={answers} photos={photos} />}
           </div>
         </div>
       ))}
+      {photos.error && (
+        <p className="pl-10 text-sm text-warn" role="alert">
+          {photos.error}
+        </p>
+      )}
       {list.length < 5 && (
         <button type="button" className="btn btn-quiet pl-10 text-sm" onClick={() => set("memories", [...list, ""])}>
           + Another moment
         </button>
       )}
       {filled === 0 && <p className="pl-10 text-sm text-muted">No moments is fine: the writing stays honest and general rather than inventing any.</p>}
+    </div>
+  );
+}
+
+/** The photos that go with one moment, and a way to add more right there. */
+function MomentPhotoRow({ moment, answers, photos }: { moment: number; answers: Answers; photos: MomentPhotos }) {
+  const input = useRef<HTMLInputElement>(null);
+  const mine = photos.list.filter((p) => answers.photoMoments[p.id] === moment);
+  const busy = photos.busy === moment;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      {mine.map((p, k) => (
+        <span key={p.id} className="pop-in group relative h-16 w-14 overflow-hidden rounded-md border-2 border-white shadow-sm" style={{ rotate: `${[-4, 3, -2, 5][k % 4]}deg` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={(p.kind === "video" ? p.poster : p.src) ?? ""} alt="" className="h-full w-full object-cover" />
+          <button
+            type="button"
+            onClick={() => photos.remove(p.id)}
+            className="absolute right-0.5 top-0.5 grid size-5 place-items-center rounded-full bg-paper/90 text-[0.65rem] shadow-sm hover:bg-warn hover:text-paper"
+            aria-label={`Remove photo ${k + 1} from moment ${moment + 1}`}
+          >
+            ✕
+          </button>
+        </span>
+      ))}
+      <button type="button" className="chip text-sm" onClick={() => input.current?.click()} disabled={photos.busy !== null}>
+        {busy ? "Adding…" : mine.length ? "+ Another photo" : "+ Add a photo of this"}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+        multiple
+        className="sr-only"
+        aria-label={`Add photos for moment ${moment + 1}`}
+        onChange={(e) => {
+          if (e.target.files?.length) photos.add(moment, Array.from(e.target.files));
+          e.target.value = "";
+        }}
+      />
     </div>
   );
 }

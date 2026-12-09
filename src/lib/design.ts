@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Answers, Design, Direction, Format, Palette, Theme } from "@/lib/schema";
+import { rel } from "@/lib/relationship";
 
 /**
  * The creative system's registry. Formats decide structure, directions decide the visual
@@ -94,13 +95,13 @@ const has = (s: string, re: RegExp) => re.test(s.toLowerCase());
  */
 export function recommendDesign(a: Answers, photoCount: number): Design {
   const occ = `${a.occasion} ${a.milestone}`.toLowerCase();
-  const who = `${a.recipientRole} ${a.relationship}`.toLowerCase();
   const tones = new Set(a.tones);
   const memories = a.memories.filter((m) => m.trim()).length;
   const dated = a.memoryWhen.filter((w) => w.trim()).length;
   const jokes = a.jokes.trim().length > 0;
-  const parent = has(who, /\b(mum|mom|mother|dad|father|parent|grand)/);
-  const friend = has(who, /friend|roommate|sister|brother|sibling|cousin/);
+  const kind = rel(a);
+  const parent = kind === "parent" || kind === "grandparent" || kind === "relative";
+  const friend = kind === "friend" || kind === "sibling";
 
   if (has(occ, /propos/)) {
     return { format: "reveal", direction: photoCount >= 3 ? "cinematic" : "classic", reason: "A proposal deserves a moment of opening, so it starts sealed." };
@@ -112,7 +113,7 @@ export function recommendDesign(a: Answers, photoCount: number): Design {
       reason: dated >= 2 ? "You told us when your moments happened, so they read best in order." : "Years together read best as a story told in order.",
     };
   }
-  if (has(occ, /farewell|goodbye|leaving|retire|thank/) || has(who, /colleague|boss|teacher|mentor|manager/)) {
+  if (has(occ, /farewell|goodbye|leaving|retire|thank/) || kind === "colleague") {
     return { format: "letter", direction: "editorial", reason: "This one is mostly about what you want to say, so the letter leads." };
   }
   if ((friend || tones.has("funny") || tones.has("playful") || jokes) && (photoCount >= 4 || jokes)) {

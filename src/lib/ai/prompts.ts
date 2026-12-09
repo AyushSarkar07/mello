@@ -1,6 +1,7 @@
 import { DIRECTIONS, FORMATS, PALETTES, TYPE_MOODS, type Answers, type GiftContent } from "@/lib/schema";
+import { describeWho, isPlural, pronounOf, rel } from "@/lib/relationship";
 
-export type PhotoBrief = { id: string; kind: "photo" | "video"; description: string; orientation: "portrait" | "landscape" | "square" | "unknown" };
+export type PhotoBrief = { id: string; kind: "photo" | "video"; description: string; orientation: "portrait" | "landscape" | "square" | "unknown"; with_memory?: number | null };
 
 /** Phrases that make personal writing sound generic. Checked again after the model replies. */
 export const BANNED_PHRASES = [
@@ -38,7 +39,11 @@ VOICE
 - Match the tone they asked for. Funny means actually funny: teasing, specific, light. Not sentimental with one joke.
 - Use their own phrases, nicknames and jokes where they fit. Keep their spelling of names.
 - Write for the relationship. A parent is not a partner; a colleague is not a best friend. Never make a friendship
-  or family gift sound romantic.
+  or family gift sound romantic. A grandparent, parent or relative is not someone the creator "met": never write
+  about how they met or became friends. When "who_it_is_for" names a side of the family (mum's mother, dad's father),
+  keep it exactly; never mix up sides or swap Nani for Dadi.
+- When you mention them in the third person (captions, notes), use the pronouns in "refer_to_them_as". If it says
+  they/them, never guess a gender. Call them what the creator calls them ("their_name"), never a formal title.
 - Never use these, or anything like them: ${BANNED_PHRASES.map((p) => `"${p}"`).join(", ")}. No emoji, no hashtags.
 - Do not open every section the same way. Do not end sections with a moral. Never repeat a sentence anywhere.
 
@@ -79,12 +84,14 @@ Return ONLY one JSON object, no prose, no code fences:
       "heading": string,    // 2 to 5 words
       "body": string,       // 1 to 3 sentences retelling that memory using only its facts
       "when": string,       // ONLY the time the creator gave for it ("2019", "first week of college"); otherwise ""
+      "memory": number,     // the "index" of the memory this chapter retells; -1 if it retells none
       "illustration": "heart" | "night" | "call" | "rings" | "travel" | "food" | "home" | "music" | "cake" | "nature" | "letter" | "camera",
       "photoIds": string[] }
   ],
   "notesTitle": string,
   "notes": [ { "title": string, "text": string, "playful": boolean } ],   // 0 to 3, see FORMAT
   "photosTitle": string,
+  "loose": string[],        // photo ids that belong to no particular memory (see PHOTOS)
   "captions": { [photoId: string]: string },  // every photo, max ~9 words each, all different
   "promise": { "title": string, "body": string, "closingLine": string },  // the one serious part; empty strings if nothing serious was given
   "closing": { "heading": string, "body": string, "signoff": string },   // the last note; heading max ~6 words, body 1 to 3 lines split by \\n; signoff is a short phrase like "See you at nine," never the creator's name (the signature is added separately)
@@ -113,9 +120,12 @@ FORMAT
 - reveal: letter 2 to 4 paragraphs. 3 notes.
 
 PHOTOS
-- Every photo id appears in exactly one chapter's photoIds and has a caption. Use only the ids given.
+- Every photo id appears exactly once: in one chapter's photoIds, or in "loose". Every photo has a caption. Use only the ids given.
+- A photo with "with_memory" set belongs to the chapter whose "memory" is that index. Always.
+- Otherwise put a photo in a chapter only when its description clearly fits that memory. Everything else goes in
+  "loose", which is shown together as its own pile. Never spread photos evenly across chapters to fill them: a
+  chapter with no photo is fine, a photo next to the wrong memory is not.
 - Some items are short videos (kind "video"). Treat them like photos; caption them without describing motion or sound you can't know.
-- Match photos to the memory their description fits. Spread the rest evenly. Portrait photos pair well together.
 
 TEXT
 - Plain text only. No HTML, markdown, asterisks or emoji. Avoid dashes; use commas and full stops.
@@ -134,17 +144,19 @@ ${SHAPE}`;
 export function generateUserPrompt(answers: Answers, photos: PhotoBrief[], suggestion: { format: string; direction: string }): string {
   const a = answers;
   const memories = a.memories
-    .map((m, i) => ({ memory: m.trim(), when: (a.memoryWhen[i] ?? "").trim() || null }))
+    .map((m, i) => ({ index: i, memory: m.trim(), when: (a.memoryWhen[i] ?? "").trim() || null }))
     .filter((m) => m.memory);
   return `Here is everything the creator told us. It is the only source of facts.
 
 <creator_answers>
 ${JSON.stringify(
   {
-    who_it_is_for: a.recipientRole || null,
+    who_it_is_for: describeWho(a) || null,
+    kind_of_bond: rel(a),
+    refer_to_them_as: isPlural(a) ? "they (more than one person)" : pronounOf(a) === "they" ? "they/them" : pronounOf(a) === "she" ? "she/her" : "he/him",
     their_name: a.recipientName,
     creator_name: a.fromName || null,
-    relationship: a.relationship || null,
+    how_we_know_each_other: a.relationship || null, // for family: what the bond is like, never 'how we met'
     occasion: a.occasion || null,
     occasion_detail: a.milestone || null,
     occasion_date: a.occasionDate || null,
@@ -198,8 +210,18 @@ export function editUserPrompt(args: {
   const { kept, focus, ...visible } = args.content;
   void kept;
   void focus;
+  const a = args.answers;
   return `<creator_answers>
-${JSON.stringify(args.answers, null, 2)}
+${JSON.stringify(
+  {
+    ...a,
+    who_it_is_for: describeWho(a) || null,
+    kind_of_bond: rel(a),
+    refer_to_them_as: isPlural(a) ? "they (more than one person)" : pronounOf(a) === "they" ? "they/them" : pronounOf(a) === "she" ? "she/her" : "he/him",
+  },
+  null,
+  2,
+)}
 </creator_answers>
 
 <photos>

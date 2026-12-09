@@ -17,7 +17,7 @@ const OCCASIONS = [
   { line: "For no reason at all.", note: "Start your own", href: "/create" },
 ];
 
-const WHO = ["My partner", "My best friend", "My mum", "My dad", "My sibling", "A colleague"];
+const WHO = ["My partner", "My best friend", "My mum", "My dad", "My grandparent", "My sibling", "A colleague"];
 
 export default function Home() {
   return (
@@ -93,7 +93,7 @@ export default function Home() {
                   <p className="mt-4 max-w-md text-[1.05rem] leading-relaxed text-ink-soft">One question at a time, and you can skip any of them. In a hurry, the quick version takes about three minutes.</p>
                 </div>
                 <div className="space-y-3 text-[1rem]" aria-hidden="true">
-                  <p className="serif text-[1.7rem] leading-tight">What do you call them?</p>
+                  <p className="serif text-[1.7rem] leading-tight">What do you call her?</p>
                   <p className="max-w-sm rounded-2xl rounded-tl-sm bg-card px-4 py-3 text-ink-soft">Captain. She has never once known where we are.</p>
                   <p className="serif pt-4 text-[1.7rem] leading-tight">Tell me one moment with her.</p>
                   <p className="max-w-sm rounded-2xl rounded-tl-sm bg-card px-4 py-3 text-ink-soft">She ran for the 7:40 bus with one shoe on, and the driver waited.</p>

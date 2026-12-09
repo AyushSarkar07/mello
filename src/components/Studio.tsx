@@ -1149,25 +1149,33 @@ function PhotosPanel({ gift, token, draft, edit, onServer }: { gift: StudioGift;
     return (p?.kind === "video" ? p.poster : p?.src) ?? "";
   };
 
+  /** "loose" is the pile of photos that belong to no particular moment. */
+  const LOOSE = "__loose";
   const movePhoto = (pid: string, toChapter: string) =>
     edit((c) => ({
       ...c,
       chapters: c.chapters.map((ch) => (ch.id === toChapter ? { ...ch, photoIds: [...ch.photoIds.filter((x) => x !== pid), pid] } : { ...ch, photoIds: ch.photoIds.filter((x) => x !== pid) })),
+      loose: toChapter === LOOSE ? [...(c.loose ?? []).filter((x) => x !== pid), pid] : (c.loose ?? []).filter((x) => x !== pid),
     }));
 
+  const swap = (ids: string[], pid: string, by: number) => {
+    const next = [...ids];
+    const i = next.indexOf(pid);
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= next.length) return ids;
+    [next[i], next[j]] = [next[j], next[i]];
+    return next;
+  };
   const shift = (chapterId: string, pid: string, by: number) =>
-    edit((c) => ({
-      ...c,
-      chapters: c.chapters.map((ch) => {
-        if (ch.id !== chapterId) return ch;
-        const ids = [...ch.photoIds];
-        const i = ids.indexOf(pid);
-        const j = i + by;
-        if (j < 0 || j >= ids.length) return ch;
-        [ids[i], ids[j]] = [ids[j], ids[i]];
-        return { ...ch, photoIds: ids };
-      }),
-    }));
+    edit((c) =>
+      chapterId === LOOSE
+        ? { ...c, loose: swap(c.loose ?? [], pid, by) }
+        : { ...c, chapters: c.chapters.map((ch) => (ch.id === chapterId ? { ...ch, photoIds: swap(ch.photoIds, pid, by) } : ch)) },
+    );
+  const groups = [
+    ...draft.chapters.map((ch, ci) => ({ id: ch.id, title: ch.heading || `Moment ${ci + 1}`, num: `${ci + 1}.`, ids: ch.photoIds, empty: "No photos with this moment." })),
+    ...((draft.loose ?? []).length ? [{ id: LOOSE, title: "Not with a moment", num: "", ids: draft.loose ?? [], empty: "" }] : []),
+  ];
 
   async function remove(pid: string) {
     if (!window.confirm("Remove this photo from the gift? It's deleted from storage too.")) return;
@@ -1206,16 +1214,19 @@ function PhotosPanel({ gift, token, draft, edit, onServer }: { gift: StudioGift;
           {err}
         </p>
       )}
-      {gift.photos.length > 0 && <p className="mb-5 text-sm text-ink-soft">Each photo sits with a moment. Tap a photo to choose what must never be cropped out.</p>}
+      {gift.photos.length > 0 && (
+        <p className="mb-5 text-sm text-ink-soft">Put a photo with the moment it belongs to, or leave it loose: loose photos are shown together. Tap a photo to choose what must never be cropped out.</p>
+      )}
 
-      {draft.chapters.map((ch, ci) => (
+      {groups.map((ch) => (
         <section key={ch.id} className="mb-7">
           <p className="text-[0.95rem] font-semibold">
-            <span className="text-accent">{ci + 1}.</span> {ch.heading || `Moment ${ci + 1}`}
+            {ch.num && <span className="text-accent">{ch.num}</span>} {ch.title}
           </p>
-          {ch.photoIds.length === 0 && <p className="mt-1 text-sm text-muted">No photos with this moment.</p>}
+          {ch.id === LOOSE && <p className="mt-1 text-sm text-muted">Shown together as their own set of photographs.</p>}
+          {ch.ids.length === 0 && ch.empty && <p className="mt-1 text-sm text-muted">{ch.empty}</p>}
           <ul className="mt-3 space-y-4">
-            {ch.photoIds.map((pid, i) => (
+            {ch.ids.map((pid, i) => (
               <li key={pid} className="rounded-xl border border-line p-2.5">
                 {focusing === pid ? (
                   <div>
@@ -1247,7 +1258,7 @@ function PhotosPanel({ gift, token, draft, edit, onServer }: { gift: StudioGift;
                         <button type="button" className="py-1 hover:text-accent disabled:opacity-30" disabled={i === 0} onClick={() => shift(ch.id, pid, -1)} aria-label="Move earlier">
                           ↑
                         </button>
-                        <button type="button" className="py-1 hover:text-accent disabled:opacity-30" disabled={i === ch.photoIds.length - 1} onClick={() => shift(ch.id, pid, 1)} aria-label="Move later">
+                        <button type="button" className="py-1 hover:text-accent disabled:opacity-30" disabled={i === ch.ids.length - 1} onClick={() => shift(ch.id, pid, 1)} aria-label="Move later">
                           ↓
                         </button>
                         <select className="max-w-[8.5rem] bg-transparent py-1 text-xs" value={ch.id} onChange={(e) => movePhoto(pid, e.target.value)} aria-label="Move to another moment">
@@ -1256,6 +1267,7 @@ function PhotosPanel({ gift, token, draft, edit, onServer }: { gift: StudioGift;
                               With moment {xi + 1}
                             </option>
                           ))}
+                          <option value={LOOSE}>Not with a moment</option>
                         </select>
                         <button type="button" className="py-1 hover:text-accent" onClick={() => setFocusing(pid)}>
                           Crop
