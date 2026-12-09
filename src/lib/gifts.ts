@@ -22,6 +22,7 @@ export function withoutPhoto(content: GiftContent, photoId: string): GiftContent
   return {
     ...content,
     chapters: content.chapters.map((c) => ({ ...c, photoIds: c.photoIds.filter((id) => id !== photoId) })),
+    loose: (content.loose ?? []).filter((id) => id !== photoId),
     captions,
   };
 }
@@ -31,19 +32,23 @@ export function withNewPhotos(content: GiftContent, added: PhotoRecord[], replac
   const next: GiftContent = {
     ...content,
     chapters: content.chapters.map((c) => ({ ...c, photoIds: [...c.photoIds] })),
+    loose: [...(content.loose ?? [])],
     captions: { ...content.captions },
   };
   for (const [i, p] of added.entries()) {
     if (replaceId && i === 0) {
       const ch = next.chapters.find((c) => c.photoIds.includes(replaceId));
-      if (ch) {
-        ch.photoIds[ch.photoIds.indexOf(replaceId)] = p.id;
+      const at = next.loose.indexOf(replaceId);
+      if (ch || at >= 0) {
+        if (ch) ch.photoIds[ch.photoIds.indexOf(replaceId)] = p.id;
+        else next.loose[at] = p.id;
         delete next.captions[replaceId];
         next.captions[p.id] = p.description;
         continue;
       }
     }
-    next.chapters[next.chapters.length - 1].photoIds.push(p.id);
+    // New photos join the loose pile; the creator can put one with a moment in the studio.
+    next.loose.push(p.id);
     next.captions[p.id] = p.description;
   }
   return next;

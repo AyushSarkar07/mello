@@ -9,6 +9,7 @@ import {
   type Theme,
 } from "@/lib/schema";
 import { DIRECTION_PALETTE, recommendDesign } from "@/lib/design";
+import { rel } from "@/lib/relationship";
 import { copySection, restoreKept, sectionLabel } from "@/lib/sections";
 import { complete, extractJson, activeProvider } from "./providers";
 import { BANNED_PHRASES, editSystemPrompt, editUserPrompt, generateSystemPrompt, generateUserPrompt, type PhotoBrief } from "./prompts";
@@ -16,11 +17,12 @@ import { BANNED_PHRASES, editSystemPrompt, editUserPrompt, generateSystemPrompt,
 export { activeProvider };
 export { AiUnavailableError } from "./providers";
 
-export function photoBriefs(photos: PhotoRecord[]): PhotoBrief[] {
+export function photoBriefs(photos: PhotoRecord[], pins: Record<string, number> = {}): PhotoBrief[] {
   return photos.map((p) => ({
     id: p.id,
     kind: p.mimeType.startsWith("video/") ? ("video" as const) : ("photo" as const),
     description: p.description,
+    with_memory: pins[p.id] ?? null,
     orientation:
       p.width && p.height ? (p.width > p.height * 1.1 ? "landscape" : p.height > p.width * 1.1 ? "portrait" : "square") : "unknown",
   }));
@@ -30,7 +32,7 @@ export function photoBriefs(photos: PhotoRecord[]): PhotoBrief[] {
  * Validates model output and repairs the photo bookkeeping so the page can
  * never reference a photo that doesn't exist or silently drop one.
  */
-export function normalizeContent(raw: unknown, photoIds: string[], fallback?: Partial<GiftContent>): GiftContent {
+export function normalizeContent(raw: unknown, photoIds: string[], fallback?: Partial<GiftContent>, pins: Record<string, number> = {}): GiftContent {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   // The model only proposes hidden/surprise; everything else in modules belongs to the creator.
   const modelModules = (r.modules && typeof r.modules === "object" ? r.modules : {}) as Record<string, unknown>;
@@ -64,11 +66,25 @@ export function normalizeContent(raw: unknown, photoIds: string[], fallback?: Pa
     return { ...c, id, photoIds: ids };
   });
 
-  // Any photo the model forgot goes to the chapter with the fewest photos.
+  const loose = parsed.loose.filter((pid) => known.has(pid) && !seen.has(pid));
+  loose.forEach((pid) => seen.add(pid));
+
+  // A photo the creator put with a moment goes with the chapter that retells that moment, whatever the model did.
+  for (const [pid, memory] of Object.entries(pins)) {
+    if (!known.has(pid)) continue;
+    const target = chapters.find((c) => c.memory === memory);
+    if (!target || target.photoIds.includes(pid)) continue;
+    for (const c of chapters) c.photoIds = c.photoIds.filter((x) => x !== pid);
+    const at = loose.indexOf(pid);
+    if (at >= 0) loose.splice(at, 1);
+    target.photoIds.push(pid);
+    seen.add(pid);
+  }
+
+  // Any photo the model forgot is shown with the other loose photos, never sprinkled into a random moment.
   for (const pid of photoIds) {
     if (seen.has(pid)) continue;
-    const target = chapters.reduce((a, b) => (b.photoIds.length < a.photoIds.length ? b : a));
-    target.photoIds.push(pid);
+    loose.push(pid);
     seen.add(pid);
   }
 
@@ -76,7 +92,7 @@ export function normalizeContent(raw: unknown, photoIds: string[], fallback?: Pa
   for (const pid of photoIds) captions[pid] = parsed.captions[pid] ?? "";
   const focus = Object.fromEntries(Object.entries(parsed.focus).filter(([k]) => known.has(k)));
 
-  return { ...parsed, chapters, captions, focus };
+  return { ...parsed, chapters, loose, captions, focus };
 }
 
 /* ---------------- quality checks on what the model wrote ---------------- */
@@ -112,7 +128,7 @@ async function runJson(
   system: string,
   user: string,
   photoIds: string[],
-  opts: { answers: Answers; fallback?: Partial<GiftContent>; check?: boolean; deadline?: number },
+  opts: { answers: Answers; fallback?: Partial<GiftContent>; check?: boolean; deadline?: number; pins?: Record<string, number> },
 ): Promise<GiftContent> {
   let lastError: unknown;
   let prompt = user;
@@ -124,7 +140,7 @@ async function runJson(
     if (attempt > 0 && left < 25_000) break;
     try {
       const raw = await complete(system, prompt, Math.max(15_000, Math.min(90_000, left)));
-      const content = normalizeContent(extractJson(raw), photoIds, opts.fallback);
+      const content = normalizeContent(extractJson(raw), photoIds, opts.fallback, opts.pins);
       const problems = opts.check === false ? [] : qualityProblems(content, opts.answers);
       if (!problems.length || attempt === 2) return content;
       best = content;
@@ -144,10 +160,11 @@ export async function generateContent(answers: Answers, photos: PhotoRecord[]): 
   const suggestion = recommendDesign(answers, photos.length);
   if (activeProvider() === "fixture") return fixtureGenerate(answers, photos);
   const started = Date.now();
-  const written = await runJson(generateSystemPrompt(), generateUserPrompt(answers, photoBriefs(photos), suggestion), photos.map((p) => p.id), {
+  const written = await runJson(generateSystemPrompt(), generateUserPrompt(answers, photoBriefs(photos, answers.photoMoments), suggestion), photos.map((p) => p.id), {
     answers,
     fallback: { design: suggestion },
     deadline: started + 170_000,
+    pins: answers.photoMoments,
   });
   const content = await polishContent(written, answers, started + 240_000);
   return { ...content, design: DesignSchema.parse({ ...suggestion, ...content.design, reason: content.design.reason || suggestion.reason }) };
@@ -301,7 +318,8 @@ export function themeFor(answers: Answers, direction?: GiftContent["design"]["di
   if (t.has("romantic")) return { palette: "cherry", type: "classic", custom: null };
   if (t.has("funny") || t.has("playful")) return { palette: "marigold", type: "whimsical", custom: null };
   if (/farewell|goodbye|leaving|graduat/.test(occ)) return { palette: "sea", type: "modern", custom: null };
-  if (/mom|mum|dad|parent|anniversar|grand/.test(occ)) return { palette: "rose", type: "classic", custom: null };
+  const k = rel(answers);
+  if (k === "parent" || k === "grandparent" || k === "relative" || /anniversar/.test(occ)) return { palette: "rose", type: "classic", custom: null };
   return { palette: "linen", type: "modern", custom: null };
 }
 
@@ -312,17 +330,24 @@ export function draftContent(answers: Answers, photos: PhotoRecord[]): GiftConte
   const name = answers.recipientName.trim();
   const from = answers.fromName.trim();
   const design = recommendDesign(answers, photos.length);
-  const memories = answers.memories.map((m, i) => ({ body: m.trim(), when: (answers.memoryWhen[i] ?? "").trim() })).filter((m) => m.body);
-  const bodies = memories.length ? memories : [{ body: answers.describe.trim() || answers.feeling.trim() || `This is for you, ${name}.`, when: "" }];
+  const memories = answers.memories.map((m, i) => ({ body: m.trim(), when: (answers.memoryWhen[i] ?? "").trim(), memory: i })).filter((m) => m.body);
+  const bodies = memories.length ? memories : [{ body: answers.describe.trim() || answers.feeling.trim() || `This is for you, ${name}.`, when: "", memory: -1 }];
   const chapters = bodies.map((m, i) => ({
     id: `chapter-${i + 1}`,
     heading: memories.length ? `Moment ${ORDINALS[i] ?? i + 1}` : "You",
     body: m.body,
     when: m.when,
+    memory: m.memory,
     photoIds: [] as string[],
     illustration: "heart" as const,
   }));
-  photos.forEach((p, i) => chapters[i % chapters.length].photoIds.push(p.id));
+  // Photos the creator put with a moment stay with it; the rest are shown together, not sprinkled.
+  const loose: string[] = [];
+  for (const p of photos) {
+    const ch = chapters.find((c) => c.memory >= 0 && c.memory === answers.photoMoments[p.id]);
+    if (ch) ch.photoIds.push(p.id);
+    else loose.push(p.id);
+  }
 
   const captions: Record<string, string> = {};
   for (const p of photos) captions[p.id] = p.description.trim();
@@ -346,6 +371,7 @@ export function draftContent(answers: Answers, photos: PhotoRecord[]): GiftConte
     notesTitle: "A few little notes",
     notes,
     photosTitle: "Us",
+    loose,
     captions,
     promise: { title: "", body: "", closingLine: "" },
     closing: {
