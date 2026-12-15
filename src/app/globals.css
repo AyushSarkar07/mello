@@ -45,10 +45,21 @@
   --color-rose-light: var(--rose-light);
   --color-warn: var(--warn);
 
-  --font-display: var(--font-display);
-  --font-letter: var(--font-letter);
+  --font-display: var(--font-serif);
+  --font-letter: var(--font-ui);
   --font-sans: var(--font-ui);
-  --font-mono: var(--font-mono);
+  --font-mono: var(--font-ui);
+}
+
+/* Two typefaces only: Instrument Serif (--font-serif) and Host Grotesk (--font-ui).
+   The other role names point at one of them, so every style keeps working. */
+:root {
+  --font-display: var(--font-serif);
+  --font-hand: var(--font-serif);
+  --font-letter: var(--font-ui);
+  --font-chunky: var(--font-ui);
+  --font-type: var(--font-ui);
+  --font-mono: var(--font-ui);
 }
 
 html {
@@ -61,6 +72,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  /* Instrument Serif has one weight: never fake a bold. */
+  font-synthesis-weight: none;
 }
 
 ::selection {
@@ -109,12 +122,12 @@ body {
 .letter { font-family: var(--font-ui), system-ui, sans-serif; }
 .gift .letter { font-family: var(--font-letter), Georgia, serif; }
 .kicker {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-mono), system-ui, sans-serif;
   font-size: 0.8125rem;
   letter-spacing: 0;
 }
 /* the gift's own signature line */
-.g-sign { font-family: var(--font-hand), "Bradley Hand", cursive; }
+.g-sign { font-family: var(--font-hand), Georgia, serif; font-style: italic; }
 
 /* Buttons */
 .btn {
@@ -314,7 +327,7 @@ textarea.box {
 
 /* Mello's own editorial display face */
 .serif { font-family: var(--font-serif), Georgia, serif; font-weight: 400; letter-spacing: -0.01em; line-height: 0.98; }
-.hand { font-family: var(--font-hand), "Bradley Hand", cursive; }
+.hand { font-family: var(--font-hand), Georgia, serif; font-style: italic; }
 
 /* ------------------------------------------------------------------ */
 /* Gifts: palette (colour) x direction (visual system) x format        */
@@ -327,7 +340,7 @@ textarea.box {
   --g-f-display: var(--font-display), Georgia, serif;
   --g-f-body: var(--font-letter), Georgia, serif;
   --g-f-label: var(--font-ui), sans-serif;
-  --g-f-hand: var(--font-hand), "Bradley Hand", cursive;
+  --g-f-hand: var(--font-hand), Georgia, serif;
   --g-display-weight: 500;
   --g-display-style: normal;
   --g-display-track: -0.01em;
@@ -392,7 +405,7 @@ textarea.box {
   --g-soft: color-mix(in oklab, var(--g-deep) 45%, #777);
   --g-f-display: var(--font-serif), Georgia, serif;
   --g-f-body: var(--font-letter), Georgia, serif;
-  --g-f-label: var(--font-mono), ui-monospace, monospace;
+  --g-f-label: var(--font-mono), system-ui, sans-serif;
   --g-display-weight: 400;
   --g-display-track: -0.02em;
   --g-radius: 0px;
@@ -407,9 +420,9 @@ textarea.box {
   --g-paper: #fbf6ea;
   --g-ink: #3b2a1e;
   --g-soft: #6e5a48;
-  --g-f-display: var(--font-hand), "Bradley Hand", cursive;
-  --g-f-body: var(--font-type), "Courier New", monospace;
-  --g-f-label: var(--font-type), "Courier New", monospace;
+  --g-f-display: var(--font-hand), Georgia, serif;
+  --g-f-body: var(--font-type), system-ui, sans-serif;
+  --g-f-label: var(--font-type), system-ui, sans-serif;
   --g-display-weight: 600;
   --g-display-track: 0;
   --g-photo-filter: sepia(0.22) saturate(0.88) contrast(1.04) brightness(1.02);
@@ -466,7 +479,7 @@ textarea.box {
   --g-soft: #5c5c5c;
   --g-f-display: var(--font-ui), system-ui, sans-serif;
   --g-f-body: var(--font-ui), system-ui, sans-serif;
-  --g-f-label: var(--font-mono), ui-monospace, monospace;
+  --g-f-label: var(--font-mono), system-ui, sans-serif;
   --g-display-weight: 500;
   --g-display-track: -0.045em;
   --g-radius: 0px;
@@ -486,7 +499,7 @@ textarea.box {
   --g-soft: #3b3b3b;
   --g-deep: #0d0d0d;
   --g-f-display: var(--font-chunky), system-ui, sans-serif;
-  --g-f-body: var(--font-type), "Courier New", monospace;
+  --g-f-body: var(--font-type), system-ui, sans-serif;
   --g-f-label: var(--font-chunky), system-ui, sans-serif;
   --g-display-weight: 800;
   --g-display-track: -0.04em;
@@ -586,7 +599,7 @@ textarea.box {
   clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 6px 6px 0 0; transition: transform 760ms var(--ease-out), z-index 0s linear 330ms, filter 0s linear 330ms; }
 .gift.dir-playful .env-back, .gift.dir-playful .env-front, .gift.dir-playful .env-flap { background-image: none; }
 .env-seal { position: absolute; z-index: 5; left: 50%; top: 60%; width: 3.4rem; height: 3.4rem; translate: -50% -58%; transition: opacity 200ms ease 180ms, transform 400ms var(--ease-out); }
-.env-address { position: absolute; z-index: 6; left: 0; right: 0; bottom: 11%; text-align: center; transition: opacity 300ms ease; color: var(--g-accent); }
+.env-address { font-style: italic; position: absolute; z-index: 6; left: 0; right: 0; bottom: 11%; text-align: center; transition: opacity 300ms ease; color: var(--g-accent); }
 .gift.dir-cinematic .env-address { color: #2c1620; }
 .envelope[data-open="true"] .env-flap { transform: rotateX(180deg); z-index: 1; filter: brightness(.9); }
 .envelope[data-open="true"] .env-seal { opacity: 0; transform: scale(.85); }
