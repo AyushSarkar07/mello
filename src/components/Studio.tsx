@@ -340,13 +340,29 @@ export default function Studio({ id }: { id: string }) {
                   {FORMAT_INFO[draft.design.format].label}, {DIRECTION_INFO[draft.design.direction].label.toLowerCase()}.
                 </p>
                 {draft.design.reason && <p className="mt-2 text-[0.98rem] leading-relaxed text-paper/75">{draft.design.reason}</p>}
-                <p className="mt-3 text-[0.92rem] text-paper/60">Read it on the right. Tap any part to change it, or try another look below. Nothing you write is lost when you switch.</p>
-                <button type="button" className="mt-4 text-sm font-semibold underline underline-offset-4" onClick={() => setIntro(false)}>
-                  Got it
-                </button>
+                <ol className="mt-4 space-y-2 text-[0.95rem] text-paper/85">
+                  {[
+                    <>Read it on the right. Tap any part to change it, or try another look below.</>,
+                    <>Watch it the way {gift.recipientName} will see it.</>,
+                    <>Publish, then send {gift.recipientName} the link.</>,
+                  ].map((t, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="serif w-4 shrink-0 text-[1.2rem] leading-tight text-rose-light">{i + 1}</span>
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <button type="button" className="btn min-h-9 bg-paper px-4 text-sm text-ink hover:bg-paper/90" onClick={() => setPlaying(true)}>
+                    Preview as {gift.recipientName.split(" ")[0]}
+                  </button>
+                  <button type="button" className="text-sm font-semibold underline underline-offset-4" onClick={() => setIntro(false)}>
+                    Got it
+                  </button>
+                </div>
               </div>
             )}
-            <EditLink gift={gift} token={token} compact />
+            {tab !== "share" && <EditLink gift={gift} token={token} compact />}
             {gift.contentSource === "draft" && (
               <p className="mb-5 rounded-md bg-card px-3 py-2 text-sm text-ink-soft">This version is your own words, laid out as written, because AI isn&apos;t connected. Edit anything.</p>
             )}
@@ -1331,6 +1347,11 @@ function SharePanel({ gift, token, shareUrl, onServer, onDeleted, onRewrite }: {
   const [reveal, setReveal] = useState(gift.revealAt ? toLocalInput(gift.revealAt) : (defaultReveal ?? ""));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [justSealed, setJustSealed] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  // The Publish button sits low in a scrolled panel; bring "Sealed." and the link into view once it's live.
+  useEffect(() => {
+    if (justSealed) top.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }, [justSealed]);
 
   async function publish(publishIt: boolean) {
     setErr(null);
@@ -1376,8 +1397,21 @@ function SharePanel({ gift, token, shareUrl, onServer, onDeleted, onRewrite }: {
 
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(`I made something for you: ${shareUrl}`)}`;
 
+  const publishButtons = (
+    <div className="flex flex-wrap gap-2">
+      <button type="button" className="btn btn-ink" onClick={() => publish(true)} disabled={busy}>
+        {busy ? "Saving…" : gift.published ? "Save settings" : `Publish for ${gift.recipientName}`}
+      </button>
+      {gift.published && (
+        <button type="button" className="btn btn-quiet" onClick={() => publish(false)} disabled={busy}>
+          Unpublish
+        </button>
+      )}
+    </div>
+  );
+
   return (
-    <div className="space-y-8">
+    <div ref={top} className="scroll-mt-5 space-y-8">
       {gift.published ? (
         <div className={justSealed ? "pop-in" : ""}>
           {justSealed && (
@@ -1411,8 +1445,16 @@ function SharePanel({ gift, token, shareUrl, onServer, onDeleted, onRewrite }: {
         <div>
           <p className="serif text-[2rem] leading-tight">Not sent yet.</p>
           <p className="mt-2 text-[0.98rem] leading-relaxed text-ink-soft">Publishing gives it a long private link. Nothing is visible to {gift.recipientName} until you send it.</p>
+          {err && (
+            <p className="mt-4 text-sm text-warn" role="alert">
+              {err}
+            </p>
+          )}
+          <div className="mt-5">{publishButtons}</div>
         </div>
       )}
+
+      <p className="-mb-4 text-xs font-semibold uppercase tracking-wider text-muted">{gift.published ? "Settings" : "Optional, before or after you publish"}</p>
 
       <fieldset className="border-t border-line pt-5">
         <label className="flex items-center justify-between gap-4">
@@ -1439,22 +1481,13 @@ function SharePanel({ gift, token, shareUrl, onServer, onDeleted, onRewrite }: {
         {useReveal && <p className="mt-2 text-xs text-muted">In your time zone.</p>}
       </fieldset>
 
-      {err && (
+      {gift.published && err && (
         <p className="text-sm text-warn" role="alert">
           {err}
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-ink" onClick={() => publish(true)} disabled={busy}>
-          {busy ? "Saving…" : gift.published ? "Save settings" : "Publish"}
-        </button>
-        {gift.published && (
-          <button type="button" className="btn btn-quiet" onClick={() => publish(false)} disabled={busy}>
-            Unpublish
-          </button>
-        )}
-      </div>
+      {gift.published ? publishButtons : (usePass || useReveal) && publishButtons}
 
       <EditLink gift={gift} token={token} />
 

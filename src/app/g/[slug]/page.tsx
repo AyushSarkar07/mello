@@ -62,6 +62,11 @@ async function Gift({ params }: { params: Promise<{ slug: string }> }) {
           <Link href="/" className="g-kicker hover:underline">
             Made with Mello
           </Link>
+          <p className="mt-2">
+            <Link href="/create" className="g-label underline decoration-[var(--g-line)] underline-offset-4 hover:decoration-current">
+              Make one for someone you love
+            </Link>
+          </p>
         </footer>
       }
     />
