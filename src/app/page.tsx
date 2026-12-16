@@ -3,6 +3,7 @@ import Link from "next/link";
 import Wordmark from "@/components/Wordmark";
 import LiveExample from "@/components/landing/LiveExample";
 import StudioDemo from "@/components/landing/StudioDemo";
+import WelcomeBack from "@/components/landing/WelcomeBack";
 
 export const metadata: Metadata = {
   title: { absolute: "Mello · Some things deserve more than a message" },
@@ -16,6 +17,9 @@ const OCCASIONS = [
   { line: "For the question.", note: "An envelope, opened slowly", href: "/example/zoya" },
   { line: "For no reason at all.", note: "Start your own", href: "/create" },
 ];
+
+// The four most-chosen relationships, offered in the hero so the first tap is also the first answer.
+const HERO_WHO = ["My mum", "My partner", "My best friend", "My dad"];
 
 const WHO = ["My partner", "My best friend", "My mum", "My dad", "My grandparent", "My sibling", "A colleague"];
 
@@ -46,6 +50,7 @@ export default function Home() {
         {/* 1. The opening: the gift itself is the hero */}
         <section className="mx-auto grid max-w-7xl gap-x-16 gap-y-8 px-5 pb-20 pt-8 sm:px-8 sm:pt-12 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_1fr] lg:pb-28 lg:pt-16" aria-labelledby="hero-h">
           <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
+            <WelcomeBack />
             <p className="hand fade-in text-[1.55rem] text-accent sm:text-[1.9rem]">for the person you&apos;d write a book about</p>
             <h1 id="hero-h" className="serif fade-in mt-2 text-balance text-[clamp(3.1rem,8.2vw,7.6rem)] [animation-delay:60ms]">
               Some things deserve more than a message.
@@ -59,8 +64,25 @@ export default function Home() {
               <Link href="/create" className="btn btn-ink min-h-[3.4rem] px-7 text-[1rem]">
                 Make one for someone
               </Link>
+              <span className="text-sm text-muted">About five minutes. No account needed.</span>
             </div>
-            <p className="fade-in mt-5 text-sm text-muted [animation-delay:300ms]">About five minutes. No account needed.</p>
+            <div className="fade-in mt-7 [animation-delay:300ms]">
+              <p className="text-sm text-muted">Or start with who it&apos;s for:</p>
+              <ul className="mt-2.5 flex flex-wrap gap-2" aria-label="Start a gift for">
+                {HERO_WHO.map((w) => (
+                  <li key={w}>
+                    <Link href={`/create?for=${encodeURIComponent(w)}`} className="chip min-h-10 px-4 text-[0.95rem] hover:bg-ink hover:text-paper">
+                      {w}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/create" className="chip min-h-10 px-4 text-[0.95rem] text-muted hover:bg-ink hover:text-paper">
+                    Someone else
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div id="example" className="relative row-start-2 scroll-mt-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">

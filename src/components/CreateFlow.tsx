@@ -646,8 +646,11 @@ export default function CreateFlow() {
           <YourGifts />
         </div>
       </header>
-      <div className="mx-auto mt-4 w-full max-w-5xl px-5 sm:px-10" aria-hidden="true">
-        <div className="h-[3px] overflow-hidden rounded-full bg-line/70">
+      <div className="mx-auto mt-4 w-full max-w-5xl px-5 sm:px-10">
+        <p className="mb-2 text-xs text-muted" aria-live="polite">
+          {stage === "ask" ? `Question ${index + 1} of ${active.length}` : stage === "review" ? "Check your answers" : "Last step: photos"}
+        </p>
+        <div className="h-[3px] overflow-hidden rounded-full bg-line/70" aria-hidden="true">
           <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${Math.max(progress, 0.04) * 100}%`, transitionTimingFunction: "var(--ease-out)" }} />
         </div>
       </div>
@@ -702,7 +705,7 @@ export default function CreateFlow() {
             <p className="hand text-[1.7rem] text-accent">nearly there</p>
             <h1 className="serif mt-1 text-[clamp(2.6rem,6.5vw,5rem)]">Now the pictures that belong in {them(answers)}&rsquo;s story.</h1>
             <p className="mt-4 max-w-xl text-[1.1rem] leading-relaxed text-ink-soft">
-              Drop in as many as you like. A few words about each one helps us place it beside the right moment. No photos is fine too.
+              Drop in as many as you like. A few words about each one helps us place it beside the right moment. No photos is fine too: you can add or swap them later, before you send it.
             </p>
             <div className="mt-10">{gift && token ? <PhotoUploader gift={gift} token={token} onChange={setGift} moments={answers.memories} pins={answers.photoMoments} onPin={pinPhoto} /> : <p className="text-muted">Saving your answers first…</p>}</div>
           </div>
@@ -947,7 +950,10 @@ function Memories({
 }) {
   const min = answers.mode === "personal" ? 3 : 1;
   const filled = answers.memories.filter((m) => m.trim()).length;
-  const length = Math.min(5, Math.max(min, answers.memories.length));
+  // Show only as many boxes as are filled (or the minimum); "+ Another moment" opens one more.
+  const lastFilled = answers.memories.reduce((n, m, i) => (m.trim() ? i + 1 : n), 0);
+  const [shown, setShown] = useState(() => Math.max(min, lastFilled));
+  const length = Math.min(5, Math.max(min, lastFilled, shown));
   const list = Array.from({ length }, (_, i) => answers.memories[i] ?? "");
   const whens = Array.from({ length }, (_, i) => answers.memoryWhen[i] ?? "");
   const update = (i: number, v: string) => set("memories", list.map((m, j) => (j === i ? v : m)));
@@ -990,7 +996,7 @@ function Memories({
         </p>
       )}
       {list.length < 5 && (
-        <button type="button" className="btn btn-quiet pl-10 text-sm" onClick={() => set("memories", [...list, ""])}>
+        <button type="button" className="btn btn-quiet pl-10 text-sm" onClick={() => setShown(list.length + 1)}>
           + Another moment
         </button>
       )}

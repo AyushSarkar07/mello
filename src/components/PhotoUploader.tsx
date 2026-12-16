@@ -249,7 +249,7 @@ export default function PhotoUploader({ gift, token, onChange, moments = [], pin
         </div>
         <p className="serif text-[1.9rem] leading-none">Drop photos and videos here</p>
         <button type="button" className="btn btn-ink mt-5" onClick={() => input.current?.click()} disabled={count >= MAX_ITEMS}>
-          {count ? "Add more" : "Choose from your phone"}
+          {count ? "Add more" : "Choose photos"}
         </button>
         <p className="mt-4 text-xs text-muted">
           Photos (JPG, PNG, WebP, iPhone HEIC) and short videos up to 25 MB (about a minute) · {count} of {MAX_ITEMS}
